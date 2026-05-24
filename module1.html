@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>模块一：揭开黑盒子 — 智识·AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+@media (prefers-color-scheme: dark) {
+  .acc-item{background:var(--paper2);border-color:var(--paper3);}
+  .acc-item.open{background:var(--paper2) !important;border-color:var(--teal3);}
+  .acc-header:hover{background:var(--paper3);}
+  .quiz-box,.example-box,.case-study,.progress-card{background:var(--paper2);border-color:var(--paper3);}
+  .quiz-opt{background:var(--paper2);border-color:var(--paper3);}
+  .resource-group{background:var(--paper2);}
+  .rg-item{background:var(--paper2);}
+  .rg-item:hover{background:var(--paper3);}
+  .task-table{background:var(--paper2);}
+  .task-table th{background:var(--paper3);}
+  .task-table td{border-color:var(--paper3);}
+  .task-table tr:hover td{background:var(--paper3);}
+  .sc-card{background:var(--paper2);border-color:var(--paper3);}
+  .spectrum{border-color:var(--paper3);}
+}
+@media (max-width:900px) {
+  .nav{padding:0 20px;}
+  .nav-links{display:none;}
+  .nav-toggle{display:flex;}
+  .page-hero{grid-template-columns:1fr;padding:28px 20px 20px;gap:20px;}
+  .page-title{font-size:26px;}
+  .progress-card{position:static;}
+  .pc-list{display:grid;grid-template-columns:1fr 1fr;gap:4px;}
+  .content-section{padding:0 20px 48px;}
+  .unit-title{font-size:20px;}
+  .key-concepts{grid-template-columns:1fr;}
+  .compare-grid{grid-template-columns:1fr;}
+  .resources-section{padding:36px 20px;}
+  .resources-grid{grid-template-columns:1fr;}
+  .nav-actions{padding:16px 20px;flex-direction:column;gap:10px;}
+  .nav-actions .btn{width:100%;justify-content:center;}
+  footer{padding:28px 20px;}
+  .sc-grid{grid-template-columns:1fr;}
+  .spectrum{flex-direction:column;}
+  .sp-div{width:auto;height:1px;}
+  .task-table{font-size:12px;}
+  .task-table td,.task-table th{padding:8px 10px;}
+}
+@media (max-width:600px) {
+  .page-title{font-size:22px;}
+  .pc-list{grid-template-columns:1fr;}
+  .quiz-box{padding:18px;}
+  .callout{padding:14px 16px;}
+  .acc-header{padding:12px 14px;}
+  .unit{margin-bottom:48px;padding-bottom:48px;}
+}
+/* ── Enhanced unit visual design ── */
+.unit {
+  position: relative;
+}
+.unit::before {
+  content: attr(data-icon);
+  position: absolute;
+  top: 0; right: 0;
+  font-size: 64px;
+  opacity: .06;
+  line-height: 1;
+  pointer-events: none;
+}
+.unit-num-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--teal4); border: 1px solid var(--teal3);
+  color: var(--teal); font-size: 11px; font-weight: 700;
+  padding: 4px 12px; border-radius: 20px; margin-bottom: 10px;
+  letter-spacing: .06em; text-transform: uppercase;
+}
+/* Section dividers between units */
+.unit + .unit {
+  padding-top: 16px;
+}
+/* Highlight important numbers inline */
+.num-highlight {
+  font-family: var(--serif); font-size: 1.2em; font-weight: 700; color: var(--teal);
+}
+/* Comparison table styles */
+.task-table {
+  width: 100%; border-collapse: collapse; border-radius: 12px;
+  overflow: hidden; border: 1px solid var(--paper3); margin: 20px 0;
+}
+.task-table th {
+  background: var(--paper2); padding: 11px 14px; font-size: 12px;
+  font-weight: 600; color: var(--ink3); text-align: left;
+  border-bottom: 1px solid var(--paper3);
+}
+.task-table td {
+  padding: 11px 14px; font-size: 13px; color: var(--ink2);
+  border-bottom: 1px solid var(--paper2); line-height: 1.55; vertical-align: top;
+}
+.task-table tr:last-child td { border-bottom: none; }
+.task-table tr:hover td { background: var(--teal4); }
+.td-ok  { color: var(--teal);  font-weight: 600; }
+.td-warn{ color: var(--amber); font-weight: 600; }
+.td-no  { color: var(--red);   font-weight: 600; }
+/* Scenario card grid */
+.sc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 20px 0; }
+.sc-card {
+  background: var(--paper2); border: 1px solid var(--paper3);
+  border-radius: var(--radius); padding: 18px; transition: .2s;
+}
+.sc-card:hover { border-color: var(--teal3); background: var(--teal4); }
+.sc-title { font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 8px; }
+.sc-body { font-size: 13px; color: var(--ink2); line-height: 1.7; margin-bottom: 10px; }
+.sc-verdict {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11px; font-weight: 600; padding: 4px 11px; border-radius: 20px; margin-bottom: 8px;
+}
+.sc-advice { font-size: 12px; color: var(--ink3); line-height: 1.6; border-top: 1px solid var(--paper3); padding-top: 9px; margin-top: 4px; }
+/* Spectrum bar */
+.spectrum { display: flex; border-radius: 12px; overflow: hidden; border: 1px solid var(--paper3); margin: 22px 0; }
+.sp-item { flex: 1; padding: 20px 16px; text-align: center; }
+.sp-label { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
+.sp-title { font-size: 13px; font-weight: 600; margin-bottom: 6px; line-height: 1.3; }
+.sp-desc { font-size: 11px; color: var(--ink3); line-height: 1.55; }
+.sp-div { width: 1px; background: var(--paper3); flex-shrink: 0; }
+@media(max-width:900px){
+  .sc-grid { grid-template-columns: 1fr; }
+  .spectrum { flex-direction: column; }
+  .sp-div { width: auto; height: 1px; }
+  .task-table { font-size: 12px; }
+  .task-table td, .task-table th { padding: 8px 10px; }
+}
+
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a href="index.html" class="nav-brand"><div class="nav-brand-icon">智</div><span class="nav-brand-name">智识·AI</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html">首页</a></li><li><a href="module1.html" class="active">模块一</a></li>
+    <li><a href="module2.html">模块二</a></li><li><a href="module3.html">模块三</a></li>
+    <li><a href="module4.html">模块四</a></li><li><a href="module5.html">模块五</a></li>
+    <li><a href="module6.html">模块六</a></li><li><a href="ethics.html">伦理演练</a></li>
+    <li><a href="resources.html">拓展资源</a></li>
+    <li><a href="module2.html" class="nav-cta">下一模块 →</a></li>
+  </ul>
+  <button class="nav-toggle" id="nav-toggle"><span></span><span></span><span></span></button>
+</nav>
+<nav class="nav-mobile" id="nav-mobile">
+  <a href="index.html">首页</a><a href="module1.html" class="active">模块一</a>
+  <a href="module2.html">模块二</a><a href="module3.html">模块三</a>
+  <a href="module4.html">模块四</a><a href="module5.html">模块五</a>
+  <a href="module6.html">模块六</a><a href="ethics.html">伦理演练</a>
+  <a href="resources.html">拓展资源</a>
+  <a href="dashboard.html">仪表盘</a>
+</nav>
+
+<div class="module-hero-banner" data-num="01"
+  style="--hero-tint:#0d6e5a">
+<style>
+@media(prefers-color-scheme:dark){
+  .module-hero-banner{--hero-tint:#2bb896}
+  #read-progress{background:linear-gradient(90deg,#2bb896,#2bb896cc)}
+}
+</style>
+<div id="read-progress"></div>
+<div class="mhb-inner">
+  <div>
+    <div class="mhb-tag" style="color:#0d6e5a;background:color-mix(in srgb,#0d6e5a 10%,var(--paper))">🧠 模块一 · 认知基础</div>
+    <h1 class="mhb-title">揭开黑盒子：<br>生成式AI是什么？</h1>
+    <p class="mhb-sub">在使用任何工具之前，理解它如何运作是明智使用的前提。本模块带你认识生成式AI的底层逻辑——不是要你成为工程师，而是让你能做出更聪明的判断。</p>
+    <div class="mhb-chips"><span class="mhb-chip">⏱ 约90分钟</span><span class="mhb-chip">📚 4个单元</span><span class="mhb-chip">🎯 入门级</span></div>
+    <a href="module2.html" class="mhb-next" style="background:#0d6e5a;margin-top:20px">下一模块：学术诚信 →</a>
+  </div>
+  <div>
+    <div class="progress-card">
+      <div class="pc-module-progress">
+        <div style="font-size:12px;font-weight:600;color:var(--ink3);margin-bottom:6px">本模块进度</div>
+        <div class="pc-progress-bar-wrap">
+          <div class="pc-progress-bar-fill" id="overall-prog" style="width:0%"></div>
+        </div>
+        <div class="pc-progress-label">
+          <span id="prog-text">0 / 4 单元完成</span>
+          <span id="prog-pct">0%</span>
+        </div>
+      </div>
+      <div class="pc-title">单元导航（点击跳转）</div>
+      <ul class="pc-list">
+        <li data-target="u1" class="current">1.1 AI不是「懂事的机器人」</li>
+        <li data-target="u2" >1.2 大语言模型的工作原理</li>
+        <li data-target="u3" >1.3 什么是「幻觉」？</li>
+        <li data-target="u4" >1.4 训练数据与偏见</li>
+      </ul>
+      <div class="pc-unit-dots">
+      <div class="pc-unit-dot" id="dot-u1" title="1.1 AI不是「懂事的机器人」">1</div>
+      <div class="pc-unit-dot" id="dot-u2" title="1.2 大语言模型的工作原理">2</div>
+      <div class="pc-unit-dot" id="dot-u3" title="1.3 什么是「幻觉」？">3</div>
+      <div class="pc-unit-dot" id="dot-u4" title="1.4 训练数据与偏见">4</div>
+      </div>
+      <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--paper3)">
+        <a href="module2.html" class="btn btn-teal" style="width:100%;justify-content:center;display:flex;background:#0d6e5a">下一模块：学术诚信 →</a>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+
+
+</div>
+
+<div class="content-section">
+
+<div class="unit" id="u1" data-icon="🤖">
+  <div class="unit-num-badge">单元 1.1</div>
+  <div class="unit-title">AI不是「懂事的机器人」——破除常见迷思</div>
+  <div class="unit-intro">在建立正确认知之前，先要拆除错误的预设。展开下方每张卡片，了解最常见的三种AI迷思，以及正确的认知框架。</div>
+  <div class="accordion">
+    <div class="acc-item open">
+      <div class="acc-header"><div class="acc-icon">❌</div><div class="acc-label"><div class="acc-label-top">迷思一</div><div class="acc-label-title">AI「知道」答案</div></div><div class="acc-arrow">▼</div></div>
+      <div class="acc-body"><div class="acc-body-inner">
+        <p>AI并不是在查阅答案数据库——它在根据统计模式「预测」最可能出现的下一个词。它不「知道」，它是在「猜测」，虽然通常猜得很准。</p>
+        <p>关键区别：当AI说「法国首都是巴黎」，是因为见过无数次这个组合，而不是因为它「知道」地理事实。这也解释了为什么在见过次数较少的知识上，它会自信地猜错。</p>
+      </div></div>
+    </div>
+    <div class="acc-item">
+      <div class="acc-header"><div class="acc-icon">❌</div><div class="acc-label"><div class="acc-label-top">迷思二</div><div class="acc-label-title">AI「理解」你的意思</div></div><div class="acc-arrow">▼</div></div>
+      <div class="acc-body"><div class="acc-body-inner">
+        <p>AI处理的是语言的统计模式，而非语义内容。它没有意图、没有理解、也没有意识。当它「看起来很懂你」，是因为它见过无数类似的对话，知道这类对话通常会如何发展。</p>
+        <p>实际含义：AI对你说的话的「理解」，取决于你的措辞与训练数据中的模式有多接近。措辞不同，它的「理解」可能截然不同——这也是提示词设计如此重要的原因。</p>
+      </div></div>
+    </div>
+    <div class="acc-item">
+      <div class="acc-header"><div class="acc-icon">❌</div><div class="acc-label"><div class="acc-label-top">迷思三</div><div class="acc-label-title">AI的问题只是「知识截止日」</div></div><div class="acc-arrow">▼</div></div>
+      <div class="acc-body"><div class="acc-body-inner">
+        <p>很多人以为AI的局限只是「不知道最近的事」。但更大的问题是：即使是截止日期之内的信息，AI也可能记错、混淆或凭空捏造。</p>
+        <p>时间新旧不是核实的唯一标准。「这是旧信息所以可靠」的逻辑并不成立——一个三年前的统计数字，经AI输出时同样可能是错误或混淆的。</p>
+      </div></div>
+    </div>
+    <div class="acc-item">
+      <div class="acc-header"><div class="acc-icon">✅</div><div class="acc-label"><div class="acc-label-top">正确认知</div><div class="acc-label-title">AI的能力与局限边界</div></div><div class="acc-arrow">▼</div></div>
+      <div class="acc-body"><div class="acc-body-inner">
+        <p><strong>AI擅长的：</strong>生成语法正确、逻辑连贯的文字；辨识并套用各种写作风格和格式；综合训练数据中的大量信息；在同一对话中切换不同任务类型。</p>
+        <p><strong>AI较差的：</strong>事实准确性（可能自信地说出错误的具体信息）；时效性（训练数据有截止日期）；个人化判断（不了解你的具体情境）；因果推理（深层逻辑推导容易出错）。</p>
+        <p><strong>核心认知：</strong>生成式AI是极其复杂的「文字接龙机器」——根据输入预测最可能的输出。这个过程非常强大，但它与「思考」或「理解」有根本的不同。</p>
+      </div></div>
+    </div>
+  </div>
+  <div class="quiz-box">
+    <h3>🧠 理解测验 1.1</h3>
+    <div class="quiz-q">以下哪个说法最准确地描述了生成式AI的工作方式？</div>
+    <div class="quiz-opts">
+      <button class="quiz-opt" onclick="checkQ('q1',this,false,'AI并没有真正理解问题——它在进行复杂的统计预测，而非推理。这个区别解释了为何AI有时会自信地说出完全错误的话。')">AI像人类一样理解问题，然后从记忆中找出正确答案</button>
+      <button class="quiz-opt" onclick="checkQ('q1',this,true,'正确！AI通过统计模式预测下一个词，这让它能生成流畅的文字，但也解释了为何它有时会以完全自信的语气输出错误信息。')">AI根据统计模式预测最可能出现的词语序列，而非「知道」或「理解」</button>
+      <button class="quiz-opt" onclick="checkQ('q1',this,false,'AI并没有精准查找的数据库。它的知识分散嵌入在模型参数中，在具体细节上常常不可靠。')">AI有一个巨大的数据库，每次回应都是从中精准查找</button>
+      <button class="quiz-opt" onclick="checkQ('q1',this,false,'AI没有判断力，只有统计预测能力，在涉及价值观、个人情境的问题上尤其如此。')">AI具有超人类判断能力，在大多数任务上优于人类</button>
+    </div>
+    <div class="feedback" id="fb-q1"></div>
+  </div>
+</div>
+
+<div class="unit" id="u2" data-icon="⚙️">
+  <div class="unit-num-badge">单元 1.2</div>
+  <div class="unit-title">大语言模型的工作原理（给非技术人的解释）</div>
+  <div class="unit-intro">你不需要成为工程师，但了解大语言模型（LLM）的基本运作逻辑，能让你更精准地知道何时可以信任它、何时需要验证。点击展开各个阶段的说明。</div>
+  <div class="accordion">
+    <div class="acc-item open">
+      <div class="acc-header"><div class="acc-icon">🔧</div><div class="acc-label"><div class="acc-label-top">训练阶段</div><div class="acc-label-title">在海量文字中学习统计规律</div></div><div class="acc-arrow">▼</div></div>
+      <div class="acc-body"><div class="acc-body-inner">
+        <p>工程师收集了互联网、书籍、论文中的海量文字（可能多达数万亿个词），让计算机反复练习：「给你前面的文字，猜下一个词是什么？」经过数亿次试错调整，模型学会了语言的统计规律。</p>
+        <p><strong>关键点：</strong>AI学到的是「什么样的文字通常跟在什么样的文字后面」——不是「什么是真实的」。如果训练数据中某个错误出现了很多次，AI可能学到了这个错误本身。</p>
+      </div></div>
+    </div>
+    <div class="acc-item">
+      <div class="acc-header"><div class="acc-icon">⚡</div><div class="acc-label"><div class="acc-label-top">推论阶段</div><div class="acc-label-title">每次回应都是即时逐词生成</div></div><div class="acc-arrow">▼</div></div>
+      <div class="acc-body"><div class="acc-body-inner">
+        <p>当你提问时，AI并非在「查数据库」。它是逐词（逐「token」）生成回应——每生成一个词，就把它加入上下文，再预测下一个词。</p>
+        <p><strong>关键含义：</strong>AI不会「思考完再说」，它边生成边说，没有全局规划；如果在生成过程中走偏了，它通常不会自我察觉；你的问题措辞对输出质量影响极大——这正是提示词技巧重要的根本原因。</p>
+      </div></div>
+    </div>
+    <div class="acc-item">
+      <div class="acc-header"><div class="acc-icon">🪟</div><div class="acc-label"><div class="acc-label-top">上下文窗口</div><div class="acc-label-title">AI的「记忆」边界与局限</div></div><div class="acc-arrow">▼</div></div>
+      <div class="acc-body"><div class="acc-body-inner">
+        <p>AI只能「看到」当前对话的一定范围（上下文窗口），超出这个范围的内容就「忘了」。更重要的是：每次对话之间没有记忆——昨天你跟它说的，今天它完全不记得。</p>
+        <p><strong>实际影响：</strong>在长对话中，AI可能忘记你早些时候说过的限制条件；不要期待它「了解你」或「记住你的偏好」；它不会从与你的互动中「成长」（除非特别设计的功能）。</p>
+        <p><strong>类比：</strong>把AI想象成一位极度博览群书的模式辨识者，他能流畅地说出听起来很像正确答案的话——但他说的是从记忆中「重组」的，而非实时核验的事实。他宁可自信地说出一个合理的组合，也不愿意承认「我不确定」。</p>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+<div class="unit" id="u3" data-icon="👻">
+  <div class="unit-num-badge">单元 1.3</div>
+  <div class="unit-title">什么是「幻觉」？——AI自信说错话的现象</div>
+  <div class="unit-intro">「幻觉」是大学生使用AI时最需要了解的特性：AI以完全自信的语气，生成事实上不存在或错误的信息。这不是偶发故障，而是AI的固有结构性特点。</div>
+  <div class="callout callout-red">
+    <div class="callout-title">🚨 真实案例警示</div>
+    <p>2023年，美国一位律师用ChatGPT撰写法律摘要，AI引用了数篇看似完整的法院判决（有案件名称、法院名称、判决日期）。律师未核实直接提交——法官发现这些判决根本不存在，该律师面临严重职业处分。AI生成了结构完整、风格专业的「假引用」。</p>
+  </div>
+  <div class="accordion">
+    <div class="acc-item open">
+      <div class="acc-header"><div class="acc-icon">🔍</div><div class="acc-label"><div class="acc-label-top">原理</div><div class="acc-label-title">为什么AI会产生幻觉？</div></div><div class="acc-arrow">▼</div></div>
+      <div class="acc-body"><div class="acc-body-inner">
+        <p>AI无法区分「说出来听起来正确」和「实际上正确」——对AI而言，这两件事在机制上是同一件事。加上AI的训练目标是让回应流畅、有帮助，这进一步强化了它「给出一个答案」而不是说「我不确定」的倾向。</p>
+        <p>结果是：AI宁可自信地说错，也不愿意承认不知道。「听起来合理」对AI来说和「实际上正确」一样令人满意。</p>
+      </div></div>
+    </div>
+    <div class="acc-item">
+      <div class="acc-header"><div class="acc-icon">🗺️</div><div class="acc-label"><div class="acc-label-top">风险地图</div><div class="acc-label-title">幻觉最容易出现在哪里？</div></div><div class="acc-arrow">▼</div></div>
+      <div class="acc-body"><div class="acc-body-inner">
+        <p><strong>高风险——具体细节：</strong>精确统计数字、文献引用、历史事件的具体日期与人名。「具体」让人感觉可信，实际上幻觉率极高。</p>
+        <p><strong>高风险——冷门知识：</strong>训练数据中较少出现的主题（小语种学者、地区性历史、新兴领域），AI倾向填补空白而非承认不知道。</p>
+        <p><strong>中等风险——综合推论：</strong>整合多个信息做判断的问题，可能在某个环节引入错误而你难以察觉。</p>
+        <p><strong>相对低风险：</strong>宏观概念解释（「什么是通货膨胀」）、广为人知的历史共识——但具体数字仍需核实。</p>
+      </div></div>
+    </div>
+    <div class="acc-item">
+      <div class="acc-header"><div class="acc-icon">🛡️</div><div class="acc-label"><div class="acc-label-top">防范策略</div><div class="acc-label-title">如何在学习中有效防范幻觉</div></div><div class="acc-arrow">▼</div></div>
+      <div class="acc-body"><div class="acc-body-inner">
+        <p><strong>铁律：</strong>永远不要在学术作业中直接引用AI提供的文献，没有例外。AI的引用只是「线索」，你需要在学术数据库找到并阅读原文才能使用。</p>
+        <p><strong>实用技巧：</strong>要求AI说明「你对这个答案的确定程度」；询问「这个说法有没有可能是错的？」；对任何具体数字，用搜索引擎或数据库交叉验证。</p>
+      </div></div>
+    </div>
+  </div>
+  <div class="quiz-box">
+    <h3>🧠 理解测验 1.3</h3>
+    <div class="quiz-q">你请AI推荐五篇关于「气候变化对农业影响」的学术论文，它给了你五篇格式完整的引用。你应该怎么做？</div>
+    <div class="quiz-opts">
+      <button class="quiz-opt" onclick="checkQ('q3',this,false,'格式正式≠内容真实。格式完美的假引用比格式粗糙的更危险，因为它更难被识破。')">直接使用，AI提供的格式很正式，应该是真实的</button>
+      <button class="quiz-opt" onclick="checkQ('q3',this,false,'数量不是可信度的保证。AI生成五篇假引用的难度和生成一篇一样，只用两三篇不解决根本问题。')">只用其中两三篇，减少出错概率</button>
+      <button class="quiz-opt" onclick="checkQ('q3',this,true,'正确！必须逐一在Google Scholar或学校数据库核实：论文是否真实存在、作者是否正确、出版信息是否一致。找到原文后才能引用。')">逐一在学术数据库核实每篇论文是否真实存在，找到原文后才能引用</button>
+      <button class="quiz-opt" onclick="checkQ('q3',this,false,'Google搜索到结果不等于论文真实。必须对照完整信息（期刊名、作者、页码）确认，不能只看标题搜索结果。')">在Google搜索标题，找到有结果的就算确认了</button>
+    </div>
+    <div class="feedback" id="fb-q3"></div>
+  </div>
+</div>
+
+<div class="unit" id="u4" data-icon="🌍">
+  <div class="unit-num-badge">单元 1.4</div>
+  <div class="unit-title">训练数据与偏见——AI的「世界观」从哪里来</div>
+  <div class="unit-intro">AI学习的文字来自人类——而人类写的东西带有社会的偏见、不平等与局限。AI不会自动纠正这些偏见，它会忠实地甚至放大地继承它们。</div>
+  <div class="accordion">
+    <div class="acc-item open">
+      <div class="acc-header"><div class="acc-icon">🌍</div><div class="acc-label"><div class="acc-label-top">四种典型偏差</div><div class="acc-label-title">训练数据中的结构性不均衡</div></div><div class="acc-arrow">▼</div></div>
+      <div class="acc-body"><div class="acc-body-inner">
+        <p><strong>语言偏差：</strong>英语文本远多于其他语言，AI对世界的「默认理解」更多是英语语境的。</p>
+        <p><strong>文化偏差：</strong>西方国家、主流文化的内容远多于其他地区。AI对「医生」的预设可能更倾向男性；对「成功」的预设可能更倾向特定文化框架。</p>
+        <p><strong>时代偏差：</strong>不同时代、不同价值观的内容在训练数据中相互混杂，AI可能在同一话题上表现出前后矛盾的价值立场。</p>
+        <p><strong>观点偏差：</strong>在争议性话题上，某些观点可能出现得更频繁，AI的回应会不自觉地反映这种倾斜。</p>
+      </div></div>
+    </div>
+    <div class="acc-item">
+      <div class="acc-header"><div class="acc-icon">🎯</div><div class="acc-label"><div class="acc-label-top">应对策略</div><div class="acc-label-title">如何主动识别和抵制偏见</div></div><div class="acc-arrow">▼</div></div>
+      <div class="acc-body"><div class="acc-body-inner">
+        <p>主动提问：「这个观点有没有可能带有文化偏见？」；要求AI「从多个不同立场分析这个问题」；对涉及特定群体、文化或地区的内容，不要轻信AI的概括。</p>
+        <p>在学术写作中，主动寻找更直接的一手资料来源，而不是依赖AI的综合整理。AI的综合可能系统性地低估了某些学术传统或地区的学者贡献。</p>
+        <p><strong>实验建议：</strong>把同一个问题分别用「从A视角看」和「从B视角看」提问两次，对比AI的答案差异，感受它的预设立场。</p>
+      </div></div>
+    </div>
+  </div>
+  <div class="callout callout-blue">
+    <div class="callout-title">📌 模块一总结</div>
+    <p>AI是统计预测机器，不是理解机器；幻觉是AI的固有特性，不是偶发错误；训练数据的偏差会反映在AI的输出中。所有这些特性都不会因为AI「听起来很有把握」而消失。带着这些认知进入下一模块。</p>
+  </div>
+</div>
+
+</div>
+
+
+
+<div class="module-complete-banner">
+  <h3>认知基础模块完成</h3>
+  <p>你现在对AI的工作原理、幻觉现象和训练数据偏见有了准确的认识。这是所有AI素养的地基。</p>
+  <a href="module2.html" style="display:inline-flex;align-items:center;gap:8px;background:var(--teal);color:#fff;padding:11px 24px;border-radius:10px;text-decoration:none;font-size:14px;font-weight:500;box-shadow:0 3px 12px rgba(13,110,90,.3)">继续：学术诚信 →</a>
+</div>
+<div class="inline-cta">
+  <div class="inline-cta-text">
+    <h4>理解了AI的本质，下一步是什么？</h4>
+    <p>掌握AI的能力边界后，学习在学术场景中如何合理使用AI——边界、诚信与声明规范。</p>
+  </div>
+  <a href="module2.html">进入模块二：学术诚信 →</a>
+</div>
+<div class="module-nav-footer">
+  <div class="mnf-inner">
+    <a href="index.html" class="mnf-card">
+        <div class="mnf-card-icon">🏠</div>
+        <div><div class="mnf-card-dir">← 返回</div><div class="mnf-card-name">课程首页</div></div>
+      </a>
+    <a href="module2.html" class="mnf-card next is-teal">
+        <div><div class="mnf-card-dir">下一步 →</div><div class="mnf-card-name">模块二：学术诚信</div></div>
+        <div class="mnf-card-icon">📐</div>
+      </a>
+  </div>
+</div>
+<section class="resources-section">
+  <div class="resources-inner">
+    <div class="resources-label">延伸学习</div>
+    <div class="resources-title">模块一拓展资源</div>
+    <div class="resources-sub">想深入了解生成式AI的工作原理与局限？以下资源经过筛选，适合大学生进一步探索。</div>
+    <div class="resources-grid">
+      <div class="resource-group">
+        <div class="rg-head"><div class="rg-head-tag" style="color:var(--teal)">📖 入门阅读</div><div class="rg-head-title">概念理解</div></div>
+        <ul class="rg-items">
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--teal3)">📄</div><a href="https://writings.stephenwolfram.com/2023/02/what-is-chatgpt-doing-and-why-does-it-work/" target="_blank"><div class="rg-item-title">What Is ChatGPT Doing and Why Does It Work?</div><div class="rg-item-meta">Stephen Wolfram · 英文 · 深度技术科普</div></a></li>
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--blue3)">📄</div><a href="https://hai.stanford.edu/news/ai-index-report" target="_blank"><div class="rg-item-title">Stanford AI Index 年度报告</div><div class="rg-item-meta">斯坦福大学 · 英文 · AI发展现状数据</div></a></li>
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--amber3)">📄</div><a href="https://dl.acm.org/doi/10.1145/3442188.3445922" target="_blank"><div class="rg-item-title">On the Dangers of Stochastic Parrots</div><div class="rg-item-meta">Bender et al. · FAccT 2021 · 必读经典论文</div></a></li>
+        </ul>
+      </div>
+      <div class="resource-group">
+        <div class="rg-head"><div class="rg-head-tag" style="color:var(--red)">🎬 视频学习</div><div class="rg-head-title">可视化解释</div></div>
+        <ul class="rg-items">
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--red3)">▶</div><a href="https://www.youtube.com/watch?v=wjZofJX0v4M" target="_blank"><div class="rg-item-title">But what is a GPT? Visual intro to transformers</div><div class="rg-item-meta">3Blue1Brown · YouTube · 约26分钟</div></a></li>
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--red3)">▶</div><a href="https://www.youtube.com/watch?v=hfIUstzHs9A" target="_blank"><div class="rg-item-title">AI Hallucination — Why Does It Happen?</div><div class="rg-item-meta">IBM Technology · YouTube · 约10分钟</div></a></li>
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--red3)">▶</div><a href="https://www.youtube.com/watch?v=aircAruvnKk" target="_blank"><div class="rg-item-title">Neural Networks: Zero to Hero</div><div class="rg-item-meta">Andrej Karpathy · YouTube · 系列课程</div></a></li>
+        </ul>
+      </div>
+      <div class="resource-group">
+        <div class="rg-head"><div class="rg-head-tag" style="color:var(--amber)">🔬 深度研究</div><div class="rg-head-title">学术论文与报告</div></div>
+        <ul class="rg-items">
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--amber3)">📊</div><a href="https://arxiv.org/abs/2305.14251" target="_blank"><div class="rg-item-title">Survey of Hallucination in NLG (综述)</div><div class="rg-item-meta">arXiv · 英文 · 幻觉现象系统研究</div></a></li>
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--teal3)">📊</div><a href="https://www.anthropic.com/research" target="_blank"><div class="rg-item-title">Anthropic Research Publications</div><div class="rg-item-meta">官方 · 英文 · AI安全与能力研究</div></a></li>
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--blue3)">📊</div><a href="https://aiindex.stanford.edu/" target="_blank"><div class="rg-item-title">Stanford HAI — AI Index</div><div class="rg-item-meta">斯坦福大学 · 年度AI发展数据报告</div></a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer><div class="footer-inner">
+  <div><div class="footer-brand">智识·AI</div><div class="footer-note">大学生生成式AI素养学习平台</div></div>
+  <div class="footer-links"><a href="index.html">首页</a><a href="module2.html">下一模块</a><a href="resources.html">拓展资源</a><a href="ethics.html">伦理演练</a></div>
+</div></footer>
+
+<script>
+function checkQ(id,btn,ok,msg){
+  document.querySelectorAll('[onclick*="\''+id+'\'"]').forEach(b=>{b.classList.add('disabled');b.onclick=null;});
+  btn.classList.add(ok?'correct':'wrong');
+  const f=document.getElementById('fb-'+id);
+  f.textContent=(ok?'✓ ':'✗ ')+msg; f.className='feedback '+(ok?'feedback-correct':'feedback-wrong')+' show';
+  if(ok && window.gaiMarkQuizPassed) window.gaiMarkQuizPassed(id);
+}
+document.getElementById('nav-toggle').addEventListener('click',()=>document.getElementById('nav-mobile').classList.toggle('open'));
+document.querySelectorAll('.pc-list li[data-target]').forEach(li=>{
+  li.addEventListener('click',()=>{const el=document.getElementById(li.dataset.target);if(el)window.scrollTo({top:el.offsetTop-84,behavior:'smooth'});});
+});
+const pcItems=document.querySelectorAll('.pc-list li[data-target]');
+window.addEventListener('scroll',()=>{
+  let cur=0;
+  pcItems.forEach((li,i)=>{const el=document.getElementById(li.dataset.target);if(el&&window.scrollY>el.offsetTop-200)cur=i;});
+  pcItems.forEach((li,i)=>li.classList.toggle('current',i===cur));
+});
+document.querySelectorAll('.acc-header').forEach(h=>h.addEventListener('click',()=>h.closest('.acc-item').classList.toggle('open')));
+</script>
+<script>
+  /* 生产环境：把下方地址改为你的服务器域名，例如 'https://yourdomain.com' */
+  window.GAI_API_BASE = window.location.origin;
+</script>
+<script src="app.js">
+// Reading progress bar
+window.addEventListener('scroll', () => {
+  const doc = document.documentElement;
+  const scrolled = doc.scrollTop / (doc.scrollHeight - doc.clientHeight);
+  const bar = document.getElementById('read-progress');
+  if (bar) bar.style.width = Math.round(scrolled * 100) + '%';
+});
+
+// Unit dot + sidebar sync with completion tracking
+const _unitIds = ['u1', 'u2', 'u3', 'u4'];
+const _totalUnits = 4;
+let _completedUnits = new Set();
+
+function _updateProgress() {
+  const pct = Math.round(_completedUnits.size / _totalUnits * 100);
+  const bar = document.getElementById('overall-prog');
+  const txt = document.getElementById('prog-text');
+  const pctEl = document.getElementById('prog-pct');
+  if (bar) bar.style.width = pct + '%';
+  if (txt) txt.textContent = _completedUnits.size + ' / ' + _totalUnits + ' 单元完成';
+  if (pctEl) pctEl.textContent = pct + '%';
+}
+
+// Hook into gaiMarkUnitComplete to update dots
+const _origMark = window.gaiMarkQuizPassed;
+window.gaiMarkQuizPassed = function(id) {
+  _completedUnits.add(id);
+  const dot = document.getElementById('dot-' + id);
+  if (dot) dot.classList.add('active');
+  _updateProgress();
+  if (_origMark) _origMark(id);
+};
+
+// Observe units for scroll completion
+const _pcItems = document.querySelectorAll('.pc-list li[data-target]');
+window.addEventListener('scroll', () => {
+  let cur = 0;
+  _pcItems.forEach((li, i) => {
+    const el = document.getElementById(li.dataset.target);
+    if (el && window.scrollY > el.offsetTop - 200) cur = i;
+  });
+  _pcItems.forEach((li, i) => li.classList.toggle('current', i === cur));
+
+  // Mark unit as read when scrolled past
+  _pcItems.forEach((li) => {
+    const el = document.getElementById(li.dataset.target);
+    if (el && window.scrollY > el.offsetTop + el.offsetHeight * 0.6) {
+      const uid = li.dataset.target;
+      if (!_completedUnits.has(uid)) {
+        _completedUnits.add(uid);
+        const dot = document.getElementById('dot-' + uid);
+        if (dot) { dot.classList.remove('active'); dot.classList.add('done'); }
+        if (window.gaiMarkUnitRead) window.gaiMarkUnitRead(uid);
+        _updateProgress();
+      }
+    }
+  });
+});
+
+// Sidebar click jump
+_pcItems.forEach(li => {
+  li.addEventListener('click', () => {
+    const el = document.getElementById(li.dataset.target);
+    if (el) window.scrollTo({ top: el.offsetTop - 84, behavior: 'smooth' });
+  });
+});
+
+// Accordion
+document.querySelectorAll('.acc-header').forEach(h =>
+  h.addEventListener('click', () => h.closest('.acc-item').classList.toggle('open')));
+
+// Mobile nav
+const _tog = document.getElementById('nav-toggle');
+const _mob = document.getElementById('nav-mobile');
+if (_tog && _mob) _tog.addEventListener('click', () => _mob.classList.toggle('open'));
+
+
+// Scroll reveal animation
+const revealEls = document.querySelectorAll(
+  '.acc-item, .quiz-box, .callout, .case-study, .key-concepts, .compare-grid, .versus-wrap, .step-flow, .info-card, .stat-row'
+);
+const revObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('reveal', 'visible');
+      revObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.08 });
+revealEls.forEach(el => {
+  el.classList.add('reveal');
+  revObs.observe(el);
+});
+
+</script>
+</body></html>

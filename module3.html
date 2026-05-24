@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>模块三：提示词工程 — 智识·AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+.prompt-lab{background:#fff;border:1px solid var(--paper3);border-radius:16px;overflow:hidden;margin:28px 0}
+.prompt-lab-head{padding:16px 24px;background:var(--paper2);border-bottom:1px solid var(--paper3);display:flex;align-items:center;justify-content:space-between}
+.prompt-lab-title{font-size:14px;font-weight:600;color:var(--ink)}
+.prompt-lab-badge{font-size:11px;background:var(--amber3);color:var(--amber);padding:3px 10px;border-radius:20px;font-weight:500}
+.prompt-tabs{display:flex;border-bottom:1px solid var(--paper3)}
+.ptab{flex:1;padding:10px;font-size:12px;text-align:center;cursor:pointer;background:#fff;color:var(--ink3);border:none;font-family:var(--sans);transition:.15s;border-bottom:2px solid transparent}
+.ptab:hover{background:var(--paper);color:var(--ink)}
+.ptab.active{color:var(--teal);font-weight:600;border-bottom-color:var(--teal);background:#fff}
+.prompt-panels{padding:24px}
+.prompt-panel{display:none}
+.prompt-panel.active{display:block}
+.prompt-box{border-radius:10px;padding:16px 18px;font-size:13px;line-height:1.75;margin-bottom:12px}
+.prompt-bad{background:#fff8f8;border:1.5px solid #f5c6c6;color:var(--ink2)}
+.prompt-good{background:#f4fbf8;border:1.5px solid #a8d8c8;color:var(--ink2)}
+.prompt-box-label{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+.prompt-bad .prompt-box-label{color:var(--red)}
+.prompt-good .prompt-box-label{color:var(--teal)}
+.why-strip{background:var(--teal3);border-radius:10px;padding:14px 18px;font-size:13px;color:var(--teal);line-height:1.65}
+.why-strip strong{font-weight:600}
+
+.framework-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:28px 0}
+.fw-item{background:#fff;border:1px solid var(--paper3);border-radius:12px;padding:20px;text-align:center}
+.fw-letter{font-family:var(--serif);font-size:40px;font-weight:700;color:var(--teal);line-height:1;margin-bottom:8px}
+.fw-name{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:6px}
+.fw-desc{font-size:12px;color:var(--ink3);line-height:1.55}
+
+.interactive-builder{background:#fff;border:1px solid var(--paper3);border-radius:16px;padding:28px;margin:28px 0}
+.builder-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:20px}
+.builder-field{margin-bottom:16px}
+.builder-label{font-size:12px;font-weight:500;color:var(--ink3);margin-bottom:6px;display:block;letter-spacing:.03em}
+.builder-input{width:100%;padding:10px 14px;border:1.5px solid var(--paper3);border-radius:8px;font-size:13px;font-family:var(--sans);color:var(--ink2);background:var(--paper);transition:.15s;resize:none}
+.builder-input:focus{outline:none;border-color:var(--teal2);background:#fff}
+.builder-output{background:var(--paper);border:1px solid var(--paper3);border-radius:10px;padding:16px;min-height:160px;font-size:13px;color:var(--ink2);line-height:1.75}
+.builder-output em{color:var(--teal3);font-style:normal}
+.build-btn{background:var(--teal);color:#fff;border:none;padding:10px 24px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:var(--sans);margin-top:8px;transition:.2s}
+.build-btn:hover{background:#0a5a49}
+
+.checklist{list-style:none;margin:16px 0}
+.checklist li{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--paper2);font-size:14px;color:var(--ink2);line-height:1.6}
+.checklist li:last-child{border-bottom:none}
+.checklist li::before{content:'□';font-size:16px;color:var(--ink4);flex-shrink:0;margin-top:1px;cursor:pointer}
+.checklist li.checked::before{content:'✓';color:var(--teal)}
+.checklist li.checked{color:var(--ink3);text-decoration:line-through}
+
+@media (prefers-color-scheme: dark) {
+  .acc-item{background:var(--paper2);border-color:var(--paper3);}
+  .acc-item.open{background:var(--paper2) !important;border-color:var(--teal3);}
+  .acc-header:hover{background:var(--paper3);}
+  .quiz-box,.example-box,.case-study,.progress-card{background:var(--paper2);border-color:var(--paper3);}
+  .quiz-opt{background:var(--paper2);border-color:var(--paper3);}
+  .resource-group,.rg-item{background:var(--paper2);}
+  .rg-item:hover{background:var(--paper3);}
+  .page-hero{background:var(--paper);}
+}
+@media (max-width:900px) {
+  .nav{padding:0 20px;}
+  .nav-links{display:none;}
+  .nav-toggle{display:flex;}
+  .page-hero{grid-template-columns:1fr;padding:28px 20px 20px;gap:20px;}
+  .page-title{font-size:26px;}
+  .progress-card{position:static;}
+  .pc-list{display:grid;grid-template-columns:1fr 1fr;gap:4px;}
+  .content-section{padding:0 20px 48px;}
+  .unit-title{font-size:20px;}
+  .key-concepts{grid-template-columns:1fr;}
+  .compare-grid{grid-template-columns:1fr;}
+  .resources-section{padding:36px 20px;}
+  .resources-grid{grid-template-columns:1fr;}
+  .nav-actions{padding:16px 20px;flex-direction:column;gap:10px;}
+  .nav-actions .btn{width:100%;justify-content:center;}
+  footer{padding:28px 20px;}
+}
+@media (max-width:600px) {
+  .page-title{font-size:22px;}
+  .pc-list{grid-template-columns:1fr;}
+  .quiz-box{padding:18px;}
+  .callout{padding:14px 16px;}
+  .acc-header{padding:12px 14px;}
+  .unit{margin-bottom:48px;padding-bottom:48px;}
+}
+
+/* ── Enhanced unit visual design ── */
+.unit {
+  position: relative;
+}
+.unit::before {
+  content: attr(data-icon);
+  position: absolute;
+  top: 0; right: 0;
+  font-size: 64px;
+  opacity: .06;
+  line-height: 1;
+  pointer-events: none;
+}
+.unit-num-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--teal4); border: 1px solid var(--teal3);
+  color: var(--teal); font-size: 11px; font-weight: 700;
+  padding: 4px 12px; border-radius: 20px; margin-bottom: 10px;
+  letter-spacing: .06em; text-transform: uppercase;
+}
+/* Section dividers between units */
+.unit + .unit {
+  padding-top: 16px;
+}
+/* Highlight important numbers inline */
+.num-highlight {
+  font-family: var(--serif); font-size: 1.2em; font-weight: 700; color: var(--teal);
+}
+/* Comparison table styles */
+.task-table {
+  width: 100%; border-collapse: collapse; border-radius: 12px;
+  overflow: hidden; border: 1px solid var(--paper3); margin: 20px 0;
+}
+.task-table th {
+  background: var(--paper2); padding: 11px 14px; font-size: 12px;
+  font-weight: 600; color: var(--ink3); text-align: left;
+  border-bottom: 1px solid var(--paper3);
+}
+.task-table td {
+  padding: 11px 14px; font-size: 13px; color: var(--ink2);
+  border-bottom: 1px solid var(--paper2); line-height: 1.55; vertical-align: top;
+}
+.task-table tr:last-child td { border-bottom: none; }
+.task-table tr:hover td { background: var(--teal4); }
+.td-ok  { color: var(--teal);  font-weight: 600; }
+.td-warn{ color: var(--amber); font-weight: 600; }
+.td-no  { color: var(--red);   font-weight: 600; }
+/* Scenario card grid */
+.sc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 20px 0; }
+.sc-card {
+  background: var(--paper2); border: 1px solid var(--paper3);
+  border-radius: var(--radius); padding: 18px; transition: .2s;
+}
+.sc-card:hover { border-color: var(--teal3); background: var(--teal4); }
+.sc-title { font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 8px; }
+.sc-body { font-size: 13px; color: var(--ink2); line-height: 1.7; margin-bottom: 10px; }
+.sc-verdict {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11px; font-weight: 600; padding: 4px 11px; border-radius: 20px; margin-bottom: 8px;
+}
+.sc-advice { font-size: 12px; color: var(--ink3); line-height: 1.6; border-top: 1px solid var(--paper3); padding-top: 9px; margin-top: 4px; }
+/* Spectrum bar */
+.spectrum { display: flex; border-radius: 12px; overflow: hidden; border: 1px solid var(--paper3); margin: 22px 0; }
+.sp-item { flex: 1; padding: 20px 16px; text-align: center; }
+.sp-label { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
+.sp-title { font-size: 13px; font-weight: 600; margin-bottom: 6px; line-height: 1.3; }
+.sp-desc { font-size: 11px; color: var(--ink3); line-height: 1.55; }
+.sp-div { width: 1px; background: var(--paper3); flex-shrink: 0; }
+@media(max-width:900px){
+  .sc-grid { grid-template-columns: 1fr; }
+  .spectrum { flex-direction: column; }
+  .sp-div { width: auto; height: 1px; }
+  .task-table { font-size: 12px; }
+  .task-table td, .task-table th { padding: 8px 10px; }
+}
+
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a href="index.html" class="nav-brand"><div class="nav-brand-icon">智</div><span class="nav-brand-name">智识·AI</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html">首页</a></li>
+    <li><a href="module1.html">模块一</a></li>
+    <li><a href="module2.html">模块二</a></li>
+    <li><a href="module3.html" class="active">模块三</a></li>
+    <li><a href="module4.html">模块四</a></li>
+    <li><a href="module5.html">模块五</a></li>
+    <li><a href="module6.html">模块六</a></li>
+    <li><a href="ethics.html">伦理演练</a></li>
+    <li><a href="resources.html">拓展资源</a></li>
+    <li><a href="dashboard.html">仪表盘</a></li>
+    <li><a href="module4.html" class="nav-cta">下一模块 →</a></li>
+  </ul>
+  <button class="nav-toggle" id="nav-toggle"><span></span><span></span><span></span></button>
+</nav>
+<nav class="nav-mobile" id="nav-mobile">
+  <a href="index.html">首页</a>
+  <a href="module1.html">模块一</a>
+  <a href="module2.html">模块二</a>
+  <a href="module3.html" class="active">模块三</a>
+  <a href="module4.html">模块四</a>
+  <a href="module5.html">模块五</a>
+  <a href="module6.html">模块六</a>
+  <a href="ethics.html">伦理演练</a>
+  <a href="resources.html">拓展资源</a>
+</nav>
+
+<div class="module-hero-banner" data-num="03"
+  style="--hero-tint:#b85c00">
+<style>
+@media(prefers-color-scheme:dark){
+  .module-hero-banner{--hero-tint:#e8a04a}
+  #read-progress{background:linear-gradient(90deg,#e8a04a,#e8a04acc)}
+}
+</style>
+<div id="read-progress"></div>
+<div class="mhb-inner">
+  <div>
+    <div class="mhb-tag" style="color:#b85c00;background:color-mix(in srgb,#b85c00 10%,var(--paper))">🎯 模块三 · 提示词工程</div>
+    <h1 class="mhb-title">如何与AI高效沟通：<br>提示词设计</h1>
+    <p class="mhb-sub">好的提问比好的答案更重要。学会设计高质量提示词，不只是提升效率的技巧——它要求你先澄清自己的思维，这本身就是一种宝贵的学习过程。</p>
+    <div class="mhb-chips"><span class="mhb-chip">⏱ 约100分钟</span><span class="mhb-chip">📚 4个单元</span><span class="mhb-chip">🎯 基础级</span></div>
+    <a href="module4.html" class="mhb-next" style="background:#b85c00;margin-top:20px">下一模块：批判思维 →</a>
+  </div>
+  <div>
+    <div class="progress-card">
+      <div class="pc-module-progress">
+        <div style="font-size:12px;font-weight:600;color:var(--ink3);margin-bottom:6px">本模块进度</div>
+        <div class="pc-progress-bar-wrap">
+          <div class="pc-progress-bar-fill" id="overall-prog" style="width:0%"></div>
+        </div>
+        <div class="pc-progress-label">
+          <span id="prog-text">0 / 4 单元完成</span>
+          <span id="prog-pct">0%</span>
+        </div>
+      </div>
+      <div class="pc-title">单元导航（点击跳转）</div>
+      <ul class="pc-list">
+        <li data-target="u1" class="current">3.1 为什么「提问质量」决定一切</li>
+        <li data-target="u2" >3.2 RACE 提示词框架</li>
+        <li data-target="u3" >3.3 互动提示词构建器</li>
+        <li data-target="u4" >3.4 提示词的边界与伦理</li>
+      </ul>
+      <div class="pc-unit-dots">
+      <div class="pc-unit-dot" id="dot-u1" title="3.1 为什么「提问质量」决定一切">1</div>
+      <div class="pc-unit-dot" id="dot-u2" title="3.2 RACE 提示词框架">2</div>
+      <div class="pc-unit-dot" id="dot-u3" title="3.3 互动提示词构建器">3</div>
+      <div class="pc-unit-dot" id="dot-u4" title="3.4 提示词的边界与伦理">4</div>
+      </div>
+      <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--paper3)">
+        <a href="module4.html" class="btn btn-teal" style="width:100%;justify-content:center;display:flex;background:#b85c00">下一模块：批判思维 →</a>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+
+</div>
+
+<div class="content-section">
+
+<!-- 3.1 -->
+<div class="unit" id="u1" data-icon="❓">
+  <div class="unit-header">
+    <div class="unit-num-badge">单元 3.1</div>
+    <div class="unit-title">为什么"提问质量"决定一切</div>
+    <div class="unit-intro">很多学生用AI时有一种挫败感："它给的答案不是我想要的。"这种挫败感90%来自提示词问题——不是AI不够聪明，而是你的提问让AI无法准确理解你的需求。</div>
+  </div>
+
+  <div class="content-block">
+    <h3>垃圾进，垃圾出</h3>
+    <p>AI的回应质量几乎完全取决于你给它的输入质量。一个模糊的问题，只能得到一个模糊的答案。一个精准的、有上下文的、有明确目标的提示词，才能引导AI给出真正有用的输出。</p>
+    <p>更重要的是：设计一个好的提示词，要求你首先<strong>自己想清楚</strong>——你到底想要什么？你已经知道什么？你的困难是什么？这个"想清楚"的过程，本身就是有价值的思维练习，和AI的输出是否有用同等重要。</p>
+  </div>
+
+  <div class="callout callout-amber">
+    <div class="callout-title">💡 核心洞察</div>
+    <p>设计提示词的过程，强迫你澄清自己的思维。一个能写出高质量提示词的人，往往已经对问题本身有了清晰的理解——而这正是学习的核心目标。提示词技巧不是走捷径，而是一种<strong>结构化思维的外化</strong>。</p>
+  </div>
+
+  <div class="content-block">
+    <h3>低质量提示词的五种常见模式</h3>
+    <p><strong>① 过于笼统：</strong>「帮我写一篇文章」——没有主题、长度、受众、风格、目的。AI只能猜。</p>
+    <p><strong>② 没有背景：</strong>「这个怎么解决？」——AI不知道"这个"是什么，没有任何上下文。</p>
+    <p><strong>③ 目标不清：</strong>「帮我分析一下」——分析的目的是什么？要达到什么结论？格式要求是什么？</p>
+    <p><strong>④ 过度依赖型：</strong>「帮我做完XX任务」——把整件事外包给AI，而不是让AI辅助你完成。</p>
+    <p><strong>⑤ 无约束型：</strong>没有告诉AI任何限制（长度、格式、语气、受众），只能靠AI自行决定。</p>
+  </div>
+</div>
+
+<!-- 3.2 -->
+<div class="unit" id="u2" data-icon="🏗️">
+  <div class="unit-header">
+    <div class="unit-num-badge">单元 3.2</div>
+    <div class="unit-title">RACE 提示词框架</div>
+    <div class="unit-intro">RACE 是一个帮助大学生构建高质量提示词的实用框架。它不是死板的模板，而是一个检查清单——确保你的提示词包含让AI真正帮到你的关键要素。</div>
+  </div>
+
+  <div class="framework-grid">
+    <div class="fw-item">
+      <div class="fw-letter">R</div>
+      <div class="fw-name">Role 角色</div>
+      <div class="fw-desc">告诉AI扮演什么角色或从什么视角回应。「作为一位批判性的学术读者…」让AI知道它的立场和责任。</div>
+    </div>
+    <div class="fw-item">
+      <div class="fw-letter">A</div>
+      <div class="fw-name">Action 任务</div>
+      <div class="fw-desc">明确说明你需要AI做什么。用动词开头：「分析」「列举」「对比」「解释」「提出反驳」——而不是模糊的「帮我」。</div>
+    </div>
+    <div class="fw-item">
+      <div class="fw-letter">C</div>
+      <div class="fw-name">Context 背景</div>
+      <div class="fw-desc">提供足够的上下文：你的目的、已知内容、遇到的困难、目标受众。背景越具体，AI越能精准帮到你。</div>
+    </div>
+    <div class="fw-item">
+      <div class="fw-letter">E</div>
+      <div class="fw-name">Expectation 期望</div>
+      <div class="fw-desc">说明你期望的输出形式：长度、格式（列点/段落）、语气（学术/口语）、不希望AI做什么，以及你会如何使用这个输出。</div>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <h3>RACE 框架实践：三个学科场景</h3>
+  </div>
+
+  <div class="prompt-lab">
+    <div class="prompt-lab-head">
+      <div class="prompt-lab-title">提示词对比实验室</div>
+      <div class="prompt-lab-badge">互动示例</div>
+    </div>
+    <div class="prompt-tabs">
+      <button class="ptab active" onclick="switchPrompt(0,this)">📖 人文社科：论文写作</button>
+      <button class="ptab" onclick="switchPrompt(1,this)">💻 理工科：代码学习</button>
+      <button class="ptab" onclick="switchPrompt(2,this)">🔬 自然科学：概念理解</button>
+    </div>
+    <div class="prompt-panels">
+      <!-- Panel 0 -->
+      <div class="prompt-panel active" id="pp0">
+        <div class="prompt-box prompt-bad">
+          <div class="prompt-box-label">❌ 低质量提示词</div>
+          帮我写一篇关于气候变化的论文，大概1500字。
+        </div>
+        <div class="prompt-box prompt-good">
+          <div class="prompt-box-label">✅ RACE 优化版</div>
+          <strong>[角色]</strong> 请作为一位严格的学术写作导师，不直接给我写文章，而是协助我改进自己的论证。<br><br>
+          <strong>[任务]</strong> 分析我下面这段论文草稿中的逻辑漏洞，并提出两个不同的修改方向供我选择。<br><br>
+          <strong>[背景]</strong> 这是一篇环境伦理课的期末论文，主题是「个人行动vs.结构性政策：谁对气候变化负主要责任？」我的核心论点是：将责任归于个人是对企业排放真相的转移，但我担心这个论点过于绝对，可能忽视了个人行动的真实影响。<br><br>
+          我的论证草稿：「化石燃料企业制造了'个人碳足迹'这一概念来转移公众视线。因此，个人减少消费的行动毫无实质意义，只有政策改变才能真正解决问题。」<br><br>
+          <strong>[期望]</strong> 请指出这段论证的逻辑跳跃在哪里，分析我可能忽视的反驳观点，并提出两种修改方向——一种保留强论点，一种采取更均衡的立场。不要帮我重写，只给我分析和方向。
+        </div>
+        <div class="why-strip">
+          <strong>为什么这个提示词更好？</strong> 它保留了作者的主体性（不要AI代写）；提供了足够的背景让AI精准理解问题；有明确的任务（分析逻辑漏洞）；并提出了具体的期望格式（两种方向）。最重要的是——写这个提示词本身，就要求作者先想清楚自己的论点和困难所在。
+        </div>
+      </div>
+      <!-- Panel 1 -->
+      <div class="prompt-panel" id="pp1">
+        <div class="prompt-box prompt-bad">
+          <div class="prompt-box-label">❌ 低质量提示词</div>
+          帮我写一个排序算法的Python代码。
+        </div>
+        <div class="prompt-box prompt-good">
+          <div class="prompt-box-label">✅ RACE 优化版</div>
+          <strong>[角色]</strong> 请作为一位耐心的编程教学助教，目标是帮助我理解，而不是直接给我答案。<br><br>
+          <strong>[任务]</strong> 不要直接给我完整代码。请先解释冒泡排序的核心逻辑和每一步的目的，然后给我一个只写了框架的「半完成版」代码，让我自己填写关键的比较和交换逻辑。<br><br>
+          <strong>[背景]</strong> 我是Python初学者，已经理解了循环（for/while）和列表的基本操作，但对嵌套循环的逻辑还不熟悉。这是我算法课的自主练习，不是要交的作业。<br><br>
+          <strong>[期望]</strong> 先给我逻辑说明（用日常语言，不要用太多技术词汇），再给框架代码，并在需要我填写的地方加上 # TODO 注释说明我需要做什么。完成后，我会把自己填的代码发给你，请你帮我检查逻辑是否正确。
+        </div>
+        <div class="why-strip">
+          <strong>为什么这个提示词更好？</strong> 明确要求AI不要直接给答案，保留了自己的学习过程；说明了自己的现有知识水平让AI可以调整难度；区分了「自主练习」和「作业」；并设计了一个互动学习流程，而不是一次性获取答案。
+        </div>
+      </div>
+      <!-- Panel 2 -->
+      <div class="prompt-panel" id="pp2">
+        <div class="prompt-box prompt-bad">
+          <div class="prompt-box-label">❌ 低质量提示词</div>
+          解释一下量子纠缠。
+        </div>
+        <div class="prompt-box prompt-good">
+          <div class="prompt-box-label">✅ RACE 优化版</div>
+          <strong>[角色]</strong> 请作为一位擅长用直觉类比解释抽象物理概念的科学传播者。<br><br>
+          <strong>[任务]</strong> 帮我建立对量子纠缠的直觉理解，重点解释我的困惑点，而不是给我教科书定义。<br><br>
+          <strong>[背景]</strong> 我是大一物理系学生，已经学过基础量子力学（叠加态、波函数坍缩）。我理解「两个粒子可以处于纠缠态」，但我困惑的是：测量一个粒子「瞬间影响」另一个粒子，这是否意味着信息在超光速传播？这和相对论的矛盾让我很困惑。<br><br>
+          <strong>[期望]</strong> 先用一个具体的类比帮我建立直觉；然后明确指出哪些我可能有的「常见误解」是错的；最后告诉我哪些部分还存在物理学家的争议，不要给我一个过度简化的确定答案。约400字。
+        </div>
+        <div class="why-strip">
+          <strong>为什么这个提示词更好？</strong> 说明了已有的知识基础（避免解释太浅或太深）；精准指出了具体的困惑点（不是笼统的「我不懂」）；主动要求区分「事实」和「常见误解」；并要求AI承认不确定性，体现了批判性思维。
+        </div>
+      </div>
+    </div>
+  </div>
+
+<!-- 3.3 -->
+<div class="unit" id="u3" style="margin-top:48px">
+  <div class="unit-header">
+    <div class="unit-num-badge">单元 3.3</div>
+    <div class="unit-title">互动提示词构建器</div>
+    <div class="unit-intro">用 RACE 框架自己动手构建一个提示词，感受结构化提问的过程。填写每个要素，系统会为你生成一个完整的提示词。</div>
+  </div>
+
+  <div class="interactive-builder">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+      <h3 style="font-size:16px;font-weight:600;color:var(--ink)">提示词构建器</h3>
+      <span style="font-size:12px;color:var(--ink3)">基于 RACE 框架</span>
+    </div>
+    <p style="font-size:13px;color:var(--ink3);margin-bottom:20px">填写以下四个要素，点击「生成提示词」查看结果，并思考是否还有可以补充的内容。</p>
+    <div class="builder-grid">
+      <div>
+        <div class="builder-field">
+          <label class="builder-label">R — 角色：你希望 AI 扮演什么角色？</label>
+          <input class="builder-input" id="role" placeholder="例：一位严格的学术导师 / 耐心的编程助教 / 科学传播者…" />
+        </div>
+        <div class="builder-field">
+          <label class="builder-label">A — 任务：你希望 AI 做什么？（用动词开头）</label>
+          <input class="builder-input" id="action" placeholder="例：分析我的论证漏洞 / 解释概念但不给答案 / 列出三种不同观点…" />
+        </div>
+        <div class="builder-field">
+          <label class="builder-label">C — 背景：提供具体的上下文（你是谁？目的是什么？已知什么？困难在哪？）</label>
+          <textarea class="builder-input" id="context" rows="4" placeholder="例：我是大二经济学学生，正在写关于最低工资的论文。我的论点是…我的困惑是…"></textarea>
+        </div>
+        <div class="builder-field">
+          <label class="builder-label">E — 期望：说明你希望的输出格式、长度、限制</label>
+          <input class="builder-input" id="expect" placeholder="例：约300字，分点列出，不要帮我重写，只给分析方向…" />
+        </div>
+        <button class="build-btn" onclick="buildPrompt()">生成提示词 →</button>
+      </div>
+      <div>
+        <div class="builder-label" style="display:block;margin-bottom:8px">生成的提示词：</div>
+        <div class="builder-output" id="output"><em style="color:var(--ink4)">填写左侧内容后，点击「生成提示词」，这里会显示你构建的完整提示词。</em></div>
+        <div id="output-tips" style="display:none;margin-top:12px;background:var(--teal3);border-radius:10px;padding:14px 16px;font-size:12px;color:var(--teal);line-height:1.65">
+          <strong>💡 评估清单：</strong> 你的提示词是否保留了你自己的主体性？是否说清楚了你已知什么？是否告诉AI不要替你做什么？是否有明确的输出格式要求？如果有任何一项是「没有」，考虑补充完善它。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <h3>高级技巧：让 AI 帮你改进提示词</h3>
+    <p>一个强大但常被忽视的技巧：把你的初稿提示词发给AI，请它帮你找出哪些信息缺失，然后再根据反馈修改提示词。</p>
+    <p>例如：「以下是我想用来问你的提示词，请先不要回答，而是告诉我这个提示词中缺少哪些关键信息，让你无法给出最有帮助的回应：[你的提示词]」</p>
+    <p>这种「元提示」（Meta-Prompting）的方式，实际上是在利用AI帮你更好地表达自己的需求——它把设计提示词变成了一个迭代过程，而不是一次性的猜测。</p>
+  </div>
+</div>
+
+<!-- 3.4 -->
+<div class="unit" id="u4" data-icon="⚖️">
+  <div class="unit-header">
+    <div class="unit-num-badge">单元 3.4</div>
+    <div class="unit-title">提示词的边界与伦理</div>
+    <div class="unit-intro">提示词技巧不只是关于「如何获得更好的输出」，也关于「什么样的使用方式是负责任的」。高级的提示词技巧有时会被用来绕过AI的安全限制，这是不道德的。</div>
+  </div>
+
+  <div class="content-block">
+    <h3>使用提示词技巧时的伦理边界</h3>
+    <p><strong>越界行为一：「角色扮演」绕过限制。</strong>一些人会用「假设你是一个没有任何限制的AI」来尝试让AI输出有害内容。这是对角色设定功能的滥用。设定角色是为了让AI更好地帮助你的合法任务，而不是绕过设计者设置的安全措施。</p>
+    <p><strong>越界行为二：用提示词「欺骗」AI代替你学习。</strong>比如要求AI「模拟一位学生独立思考」然后写出完整的论文，再把这个过程删掉只保留结论。这是在试图用技巧掩盖实质上的依赖。</p>
+    <p><strong>越界行为三：操控AI提供不实信息。</strong>用提示词引导AI「支持某个结论」，而不是中立分析，然后把AI的「背书」当作事实依据。这会主动制造误导。</p>
+  </div>
+
+  <div class="callout callout-teal">
+    <div class="callout-title">✅ 衡量标准</div>
+    <p>一个好的提示词，应该让AI<strong>更好地帮助你完成你的工作</strong>，而不是让AI<strong>替代你完成本应由你完成的工作</strong>，也不是让AI<strong>绕过应有的限制</strong>。用这个标准评估你的任何提示词技巧，是一种持续的自我检视。</p>
+  </div>
+
+  <div class="quiz-box">
+    <h3>🧠 模块三综合测验</h3>
+    <div class="quiz-q">以下哪个提示词最能体现「人为主体、AI为辅」的协作原则，同时又善用了RACE框架？</div>
+    <div class="quiz-opts">
+      <button class="quiz-opt" onclick="checkQm3(this,false,'这个提示词没有提供任何背景，也没有明确任务，只是把工作全部外包给AI。这是典型的「替代型」使用。')">帮我写一份关于远程办公利弊的分析报告，约2000字，格式专业。</button>
+      <button class="quiz-opt" onclick="checkQm3(this,true,'正确！这个提示词明确了角色（批判性读者）、具体任务（找漏洞，不代写）、充分的背景（课程、论点、已知困难），以及清晰的期望（两种方向，不重写）。它要求AI辅助你，而不是替代你。')">作为批判性读者，请分析我下面这段关于远程办公的论证有哪些逻辑漏洞。背景是：这是管理学课程的作业，我的论点是远程办公对创新有负面影响，我已有两个论据但担心反例太强。请给我找出最强的反驳，提供两种应对方向，不要帮我重写段落。</button>
+      <button class="quiz-opt" onclick="checkQm3(this,false,'虽然有明确的任务，但完全没有背景——AI不知道你的论点是什么、你已经知道什么、你困难在哪。而且依然是在让AI「给」你论据，而不是帮你「检验」你的论证。')">请列出远程办公对生产力有利的五个有力论据，每个配一个数据支持。</button>
+      <button class="quiz-opt" onclick="checkQm3(this,false,'角色设定没问题，但「帮我完成整份报告」是典型的替代型使用，把核心学习任务完全外包给AI了。')">请扮演一位管理学专家，帮我完成这份远程办公分析报告，要求观点深刻、论据充分。</button>
+    </div>
+    <div class="feedback" id="fbm3"></div>
+  </div>
+
+  <ul class="checklist" id="checklist" style="margin-top:32px">
+    <div style="font-size:14px;font-weight:600;color:var(--ink);margin-bottom:12px">📋 模块三学习成果检查清单（点击打勾）</div>
+    <li onclick="toggleCheck(this)">我理解为什么提示词质量直接决定AI输出的质量</li>
+    <li onclick="toggleCheck(this)">我能说出 RACE 框架的四个要素及各自的作用</li>
+    <li onclick="toggleCheck(this)">我能区分「工具辅助型」和「替代型」提示词设计</li>
+    <li onclick="toggleCheck(this)">我知道「角色设定」不是绕过AI限制的手段</li>
+    <li onclick="toggleCheck(this)">我已经用构建器练习了至少一个完整的 RACE 提示词</li>
+  </ul>
+</div>
+
+</div><!-- /content-section -->
+
+
+
+<div class="module-complete-banner">
+  <h3>提示词工程模块完成</h3>
+  <p>你掌握了RACE框架和协同式提示词设计，能更有意识地与AI对话，而不是依赖它替你思考。</p>
+  <a href="module4.html" style="display:inline-flex;align-items:center;gap:8px;background:var(--teal);color:#fff;padding:11px 24px;border-radius:10px;text-decoration:none;font-size:14px;font-weight:500;box-shadow:0 3px 12px rgba(13,110,90,.3)">继续：批判思维 →</a>
+</div>
+<div class="inline-cta">
+  <div class="inline-cta-text">
+    <h4>会提问了，但怎么判断AI的回答是否可信？</h4>
+    <p>好的提问只是开始——批判性验证AI的输出，才能真正避免被AI带偏。</p>
+  </div>
+  <a href="module4.html">进入模块四：批判思维 →</a>
+</div>
+<div class="module-nav-footer">
+  <div class="mnf-inner">
+    <a href="module2.html" class="mnf-card">
+        <div class="mnf-card-icon">📐</div>
+        <div><div class="mnf-card-dir">← 上一模块</div><div class="mnf-card-name">模块二：学术诚信</div></div>
+      </a>
+    <a href="module4.html" class="mnf-card next is-teal">
+        <div><div class="mnf-card-dir">下一步 →</div><div class="mnf-card-name">模块四：批判思维</div></div>
+        <div class="mnf-card-icon">🔬</div>
+      </a>
+  </div>
+</div>
+<section class="resources-section">
+  <div class="resources-inner">
+    <div class="resources-label">延伸学习</div>
+    <div class="resources-title">模块三拓展资源</div>
+    <div class="resources-sub">深入掌握提示词设计的理论与实践，探索更多提示工程的前沿资源。</div>
+    <div class="resources-grid">
+      <div class="resource-group">
+        <div class="rg-head"><div class="rg-head-tag" style="color:var(--teal)">📖 学习指南</div><div class="rg-head-title">提示词设计</div></div>
+        <ul class="rg-items">
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--blue3)">📄</div><a href="https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview" target="_blank"><div class="rg-item-title">Anthropic 提示词工程官方指南</div><div class="rg-item-meta">Anthropic · 英文 · 系统化提示词设计</div></a></li>
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--blue3)">📄</div><a href="https://www.promptingguide.ai/zh" target="_blank"><div class="rg-item-title">提示工程指南 (中文版)</div><div class="rg-item-meta">DAIR.AI · 中文 · 全面的提示工程教程</div></a></li>
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--blue3)">📄</div><a href="https://learnprompting.org/" target="_blank"><div class="rg-item-title">Learn Prompting</div><div class="rg-item-meta">开源课程 · 英文 · 从入门到进阶</div></a></li>
+        </ul>
+      </div>
+      <div class="resource-group">
+        <div class="rg-head"><div class="rg-head-tag" style="color:var(--teal)">🎬 视频课程</div><div class="rg-head-title">实战演示</div></div>
+        <ul class="rg-items">
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--red3)">▶</div><a href="https://www.youtube.com/watch?v=dOxUroR57xs" target="_blank"><div class="rg-item-title">ChatGPT Prompt Engineering for Developers</div><div class="rg-item-meta">DeepLearning.AI · YouTube · 约1小时</div></a></li>
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--red3)">▶</div><a href="https://www.youtube.com/watch?v=jC4v5AS4RIM" target="_blank"><div class="rg-item-title">Advanced Prompting Techniques</div><div class="rg-item-meta">Matt Wolfe · YouTube · 约30分钟</div></a></li>
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--red3)">▶</div><a href="https://www.youtube.com/watch?v=T9aRN5JkmL8" target="_blank"><div class="rg-item-title">Prompt Engineering Tips & Tricks</div><div class="rg-item-meta">AI Explained · YouTube · 约20分钟</div></a></li>
+        </ul>
+      </div>
+      <div class="resource-group">
+        <div class="rg-head"><div class="rg-head-tag" style="color:var(--teal)">🛠️ 实践工具</div><div class="rg-head-title">提示词资源库</div></div>
+        <ul class="rg-items">
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--blue3)">📊</div><a href="https://github.com/f/awesome-chatgpt-prompts" target="_blank"><div class="rg-item-title">Awesome ChatGPT Prompts</div><div class="rg-item-meta">GitHub · 社区整理 · 各类场景提示词</div></a></li>
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--amber3)">🔧</div><a href="https://promptbase.com/" target="_blank"><div class="rg-item-title">PromptBase 提示词市场</div><div class="rg-item-meta">PromptBase · 专业提示词分享平台</div></a></li>
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--blue3)">📊</div><a href="https://smith.langchain.com/hub" target="_blank"><div class="rg-item-title">LangChain Hub</div><div class="rg-item-meta">LangChain · 提示词模板与工作流</div></a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+<footer><div class="footer-inner">
+  <div><div class="footer-brand">智识·AI</div><div class="footer-note">大学生生成式AI素养学习平台</div></div>
+  <div class="footer-links"><a href="index.html">首页</a><a href="module4.html">下一模块</a><a href="ethics.html">伦理演练</a></div>
+</div></footer>
+
+<script>
+function switchPrompt(i,btn){
+  document.querySelectorAll('.ptab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.prompt-panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('pp'+i).classList.add('active');
+}
+function buildPrompt(){
+  const r=document.getElementById('role').value.trim();
+  const a=document.getElementById('action').value.trim();
+  const c=document.getElementById('context').value.trim();
+  const e=document.getElementById('expect').value.trim();
+  const out=document.getElementById('output');
+  if(!r&&!a&&!c&&!e){out.innerHTML='<em style="color:var(--ink4)">请至少填写一个要素后再点击生成。</em>';return;}
+  let text='';
+  if(r) text+=`【角色】${r}\n\n`;
+  if(a) text+=`【任务】${a}\n\n`;
+  if(c) text+=`【背景】${c}\n\n`;
+  if(e) text+=`【期望格式】${e}`;
+  out.style.whiteSpace='pre-wrap';
+  out.style.fontFamily='monospace';
+  out.style.fontSize='12px';
+  out.textContent=text.trim();
+  document.getElementById('output-tips').style.display='block';
+}
+function checkQm3(btn,correct,msg){
+  document.querySelectorAll('.quiz-opt').forEach(b=>{b.classList.add('disabled');b.onclick=null;});
+  btn.classList.add(correct?'correct':'wrong');
+  const fb=document.getElementById('fbm3');
+  fb.textContent=(correct?'✓ ':'✗ ')+msg;
+  fb.className='feedback '+(correct?'feedback-correct':'feedback-wrong')+' show';
+  if(correct && window.gaiMarkQuizPassed) window.gaiMarkQuizPassed('quiz-m3');
+}
+function toggleCheck(li){li.classList.toggle('checked')}
+document.getElementById('nav-toggle').addEventListener('click',()=>document.getElementById('nav-mobile').classList.toggle('open'));
+document.querySelectorAll('.pc-list li[data-target]').forEach(li=>{
+  li.addEventListener('click',()=>{const el=document.getElementById(li.dataset.target);if(el)window.scrollTo({top:el.offsetTop-84,behavior:'smooth'});});
+});
+const _pcItems=document.querySelectorAll('.pc-list li[data-target]');
+window.addEventListener('scroll',()=>{
+  let cur=0;
+  _pcItems.forEach((li,i)=>{const el=document.getElementById(li.dataset.target);if(el&&window.scrollY>el.offsetTop-200)cur=i;});
+  _pcItems.forEach((li,i)=>li.classList.toggle('current',i===cur));
+});
+document.querySelectorAll('.acc-header').forEach(h=>h.addEventListener('click',()=>h.closest('.acc-item').classList.toggle('open')));
+</script>
+<script>
+  /* 生产环境：把下方地址改为你的服务器域名，例如 'https://yourdomain.com' */
+  window.GAI_API_BASE = window.location.origin;
+</script>
+<script src="app.js">
+// Reading progress bar
+window.addEventListener('scroll', () => {
+  const doc = document.documentElement;
+  const scrolled = doc.scrollTop / (doc.scrollHeight - doc.clientHeight);
+  const bar = document.getElementById('read-progress');
+  if (bar) bar.style.width = Math.round(scrolled * 100) + '%';
+});
+
+// Unit dot + sidebar sync with completion tracking
+const _unitIds = ['u1', 'u2', 'u3', 'u4'];
+const _totalUnits = 4;
+let _completedUnits = new Set();
+
+function _updateProgress() {
+  const pct = Math.round(_completedUnits.size / _totalUnits * 100);
+  const bar = document.getElementById('overall-prog');
+  const txt = document.getElementById('prog-text');
+  const pctEl = document.getElementById('prog-pct');
+  if (bar) bar.style.width = pct + '%';
+  if (txt) txt.textContent = _completedUnits.size + ' / ' + _totalUnits + ' 单元完成';
+  if (pctEl) pctEl.textContent = pct + '%';
+}
+
+// Hook into gaiMarkUnitComplete to update dots
+const _origMark = window.gaiMarkQuizPassed;
+window.gaiMarkQuizPassed = function(id) {
+  _completedUnits.add(id);
+  const dot = document.getElementById('dot-' + id);
+  if (dot) dot.classList.add('active');
+  _updateProgress();
+  if (_origMark) _origMark(id);
+};
+
+// Observe units for scroll completion
+const _pcItems = document.querySelectorAll('.pc-list li[data-target]');
+window.addEventListener('scroll', () => {
+  let cur = 0;
+  _pcItems.forEach((li, i) => {
+    const el = document.getElementById(li.dataset.target);
+    if (el && window.scrollY > el.offsetTop - 200) cur = i;
+  });
+  _pcItems.forEach((li, i) => li.classList.toggle('current', i === cur));
+
+  // Mark unit as read when scrolled past
+  _pcItems.forEach((li) => {
+    const el = document.getElementById(li.dataset.target);
+    if (el && window.scrollY > el.offsetTop + el.offsetHeight * 0.6) {
+      const uid = li.dataset.target;
+      if (!_completedUnits.has(uid)) {
+        _completedUnits.add(uid);
+        const dot = document.getElementById('dot-' + uid);
+        if (dot) { dot.classList.remove('active'); dot.classList.add('done'); }
+        if (window.gaiMarkUnitRead) window.gaiMarkUnitRead(uid);
+        _updateProgress();
+      }
+    }
+  });
+});
+
+// Sidebar click jump
+_pcItems.forEach(li => {
+  li.addEventListener('click', () => {
+    const el = document.getElementById(li.dataset.target);
+    if (el) window.scrollTo({ top: el.offsetTop - 84, behavior: 'smooth' });
+  });
+});
+
+// Accordion
+document.querySelectorAll('.acc-header').forEach(h =>
+  h.addEventListener('click', () => h.closest('.acc-item').classList.toggle('open')));
+
+// Mobile nav
+const _tog = document.getElementById('nav-toggle');
+const _mob = document.getElementById('nav-mobile');
+if (_tog && _mob) _tog.addEventListener('click', () => _mob.classList.toggle('open'));
+
+
+// Scroll reveal animation
+const revealEls = document.querySelectorAll(
+  '.acc-item, .quiz-box, .callout, .case-study, .key-concepts, .compare-grid, .versus-wrap, .step-flow, .info-card, .stat-row'
+);
+const revObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('reveal', 'visible');
+      revObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.08 });
+revealEls.forEach(el => {
+  el.classList.add('reveal');
+  revObs.observe(el);
+});
+
+</script>
+</body></html>

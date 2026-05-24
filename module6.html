@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>模块六：创造性协作 — 智识·AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+/* ── 模块六专属样式 ── */
+.amplify-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:28px 0}
+.amp-card{background:#fff;border:1px solid var(--paper3);border-radius:14px;padding:24px;position:relative;overflow:hidden;transition:.25s}
+.amp-card:hover{transform:translateY(-3px);box-shadow:0 12px 36px rgba(0,0,0,.08)}
+.amp-card::before{content:attr(data-step);position:absolute;top:14px;right:16px;font-family:var(--serif);font-size:44px;font-weight:700;color:var(--paper2);line-height:1}
+.amp-icon{font-size:26px;margin-bottom:14px}
+.amp-title{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:8px}
+.amp-desc{font-size:13px;color:var(--ink3);line-height:1.65}
+
+.vs-table{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--paper3);border-radius:14px;overflow:hidden;margin:28px 0}
+.vs-col{background:#fff;padding:28px}
+.vs-head{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--paper2)}
+.vs-head-bad{color:var(--red)}
+.vs-head-good{color:var(--teal)}
+.vs-items{list-style:none;display:flex;flex-direction:column;gap:10px}
+.vs-item{font-size:13px;color:var(--ink2);line-height:1.6;display:flex;align-items:flex-start;gap:8px}
+.vs-item::before{flex-shrink:0;margin-top:2px}
+.vs-bad .vs-item::before{content:'✗';color:var(--red)}
+.vs-good .vs-item::before{content:'✓';color:var(--teal)}
+
+.workflow{display:flex;flex-direction:column;gap:0;position:relative;margin:28px 0}
+.workflow::before{content:'';position:absolute;left:23px;top:28px;bottom:28px;width:1px;background:var(--paper3)}
+.wf-step{display:flex;gap:20px;padding-bottom:28px;position:relative}
+.wf-step:last-child{padding-bottom:0}
+.wf-num{width:48px;height:48px;border-radius:50%;background:var(--teal);color:#fff;font-family:var(--serif);font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0;z-index:1}
+.wf-body{padding-top:8px;flex:1}
+.wf-title{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:6px}
+.wf-desc{font-size:13px;color:var(--ink2);line-height:1.7;margin-bottom:8px}
+.wf-prompt{background:var(--paper);border:1px solid var(--paper3);border-radius:8px;padding:12px 14px;font-size:12px;color:var(--ink3);line-height:1.65;font-style:italic}
+.wf-prompt strong{font-style:normal;color:var(--teal);font-weight:500}
+
+.role-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin:28px 0}
+.role-card{border-radius:12px;padding:22px;border:1px solid}
+.role-title{font-size:14px;font-weight:600;margin-bottom:6px}
+.role-subtitle{font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;margin-bottom:12px}
+.role-list{list-style:none;display:flex;flex-direction:column;gap:6px}
+.role-list li{font-size:13px;color:var(--ink2);line-height:1.55;display:flex;gap:8px}
+.role-list li::before{content:'→';color:var(--ink4);flex-shrink:0}
+
+.voice-demo{background:#fff;border:1px solid var(--paper3);border-radius:16px;overflow:hidden;margin:28px 0}
+.vd-head{background:var(--paper2);padding:14px 24px;border-bottom:1px solid var(--paper3);display:flex;align-items:center;justify-content:space-between}
+.vd-title{font-size:13px;font-weight:600;color:var(--ink)}
+.vd-badge{font-size:11px;background:var(--teal3);color:var(--teal);padding:3px 10px;border-radius:20px;font-weight:500}
+.vd-tabs{display:flex;border-bottom:1px solid var(--paper3)}
+.vd-tab{flex:1;padding:10px;font-size:12px;text-align:center;cursor:pointer;background:#fff;color:var(--ink3);border:none;font-family:var(--sans);transition:.15s;border-bottom:2px solid transparent}
+.vd-tab.active{color:var(--teal);font-weight:600;border-bottom-color:var(--teal)}
+.vd-panels{padding:24px}
+.vd-panel{display:none}
+.vd-panel.active{display:block}
+.vd-original{background:var(--paper);border-radius:10px;padding:16px 18px;font-size:13px;color:var(--ink2);line-height:1.8;margin-bottom:12px;border-left:3px solid var(--paper3)}
+.vd-original-label,.vd-result-label{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px;color:var(--ink4)}
+.vd-prompt-box{background:var(--amber3);border-radius:10px;padding:14px 18px;font-size:12px;color:var(--amber);line-height:1.7;margin-bottom:12px}
+.vd-result{background:var(--teal3);border-radius:10px;padding:16px 18px;font-size:13px;color:var(--teal);line-height:1.8}
+.vd-analysis{background:var(--paper2);border-radius:10px;padding:14px 18px;font-size:12px;color:var(--ink3);line-height:1.65;margin-top:12px}
+.vd-analysis strong{color:var(--ink2);font-weight:500}
+
+.danger-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:28px 0}
+.danger-card{background:#fff;border:1px solid var(--paper3);border-radius:12px;padding:20px}
+.danger-icon{font-size:24px;margin-bottom:10px}
+.danger-title{font-size:13px;font-weight:600;color:var(--red);margin-bottom:8px}
+.danger-desc{font-size:12px;color:var(--ink3);line-height:1.6;margin-bottom:10px}
+.danger-counter{font-size:12px;color:var(--teal);line-height:1.6;padding-top:10px;border-top:1px solid var(--paper2)}
+.danger-counter strong{font-weight:500}
+
+.self-check{background:#fff;border:1px solid var(--paper3);border-radius:16px;padding:28px;margin:28px 0}
+.sc-q-item{display:flex;align-items:flex-start;gap:14px;padding:14px 0;border-bottom:1px solid var(--paper2);cursor:pointer}
+.sc-q-item:last-child{border-bottom:none}
+.sc-checkbox{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--paper3);background:#fff;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:12px;transition:.15s}
+.sc-q-item:hover .sc-checkbox{border-color:var(--teal2)}
+.sc-q-item.checked .sc-checkbox{background:var(--teal);border-color:var(--teal);color:#fff}
+.sc-q-text{font-size:14px;color:var(--ink2);line-height:1.6}
+.sc-score{margin-top:20px;padding:16px 20px;border-radius:10px;font-size:14px;font-weight:500;text-align:center;background:var(--paper);color:var(--ink3);transition:.3s}
+
+.pledge{background:var(--ink);border-radius:16px;padding:36px;margin:28px 0;color:#fff}
+.pledge-title{font-family:var(--serif);font-size:22px;font-weight:700;color:#fff;margin-bottom:20px}
+.pledge-items{display:flex;flex-direction:column;gap:14px}
+.pledge-item{display:flex;gap:14px;align-items:flex-start}
+.pledge-num{width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:rgba(255,255,255,.7);flex-shrink:0;margin-top:2px}
+.pledge-text{font-size:14px;color:rgba(255,255,255,.8);line-height:1.65}
+.pledge-text strong{color:#fff;font-weight:500}
+
+@media (prefers-color-scheme: dark) {
+  .acc-item{background:var(--paper2);border-color:var(--paper3);}
+  .acc-item.open{background:var(--paper2) !important;border-color:var(--teal3);}
+  .acc-header:hover{background:var(--paper3);}
+  .quiz-box,.example-box,.case-study,.progress-card{background:var(--paper2);border-color:var(--paper3);}
+  .quiz-opt{background:var(--paper2);border-color:var(--paper3);}
+  .resource-group,.rg-item{background:var(--paper2);}
+  .rg-item:hover{background:var(--paper3);}
+  .page-hero{background:var(--paper);}
+}
+@media (max-width:900px) {
+  .nav{padding:0 20px;}
+  .nav-links{display:none;}
+  .nav-toggle{display:flex;}
+  .page-hero{grid-template-columns:1fr;padding:28px 20px 20px;gap:20px;}
+  .page-title{font-size:26px;}
+  .progress-card{position:static;}
+  .pc-list{display:grid;grid-template-columns:1fr 1fr;gap:4px;}
+  .content-section{padding:0 20px 48px;}
+  .unit-title{font-size:20px;}
+  .key-concepts{grid-template-columns:1fr;}
+  .compare-grid{grid-template-columns:1fr;}
+  .resources-section{padding:36px 20px;}
+  .resources-grid{grid-template-columns:1fr;}
+  .nav-actions{padding:16px 20px;flex-direction:column;gap:10px;}
+  .nav-actions .btn{width:100%;justify-content:center;}
+  footer{padding:28px 20px;}
+}
+@media (max-width:600px) {
+  .page-title{font-size:22px;}
+  .pc-list{grid-template-columns:1fr;}
+  .quiz-box{padding:18px;}
+  .callout{padding:14px 16px;}
+  .acc-header{padding:12px 14px;}
+  .unit{margin-bottom:48px;padding-bottom:48px;}
+}
+
+/* ── Enhanced unit visual design ── */
+.unit {
+  position: relative;
+}
+.unit::before {
+  content: attr(data-icon);
+  position: absolute;
+  top: 0; right: 0;
+  font-size: 64px;
+  opacity: .06;
+  line-height: 1;
+  pointer-events: none;
+}
+.unit-num-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--teal4); border: 1px solid var(--teal3);
+  color: var(--teal); font-size: 11px; font-weight: 700;
+  padding: 4px 12px; border-radius: 20px; margin-bottom: 10px;
+  letter-spacing: .06em; text-transform: uppercase;
+}
+/* Section dividers between units */
+.unit + .unit {
+  padding-top: 16px;
+}
+/* Highlight important numbers inline */
+.num-highlight {
+  font-family: var(--serif); font-size: 1.2em; font-weight: 700; color: var(--teal);
+}
+/* Comparison table styles */
+.task-table {
+  width: 100%; border-collapse: collapse; border-radius: 12px;
+  overflow: hidden; border: 1px solid var(--paper3); margin: 20px 0;
+}
+.task-table th {
+  background: var(--paper2); padding: 11px 14px; font-size: 12px;
+  font-weight: 600; color: var(--ink3); text-align: left;
+  border-bottom: 1px solid var(--paper3);
+}
+.task-table td {
+  padding: 11px 14px; font-size: 13px; color: var(--ink2);
+  border-bottom: 1px solid var(--paper2); line-height: 1.55; vertical-align: top;
+}
+.task-table tr:last-child td { border-bottom: none; }
+.task-table tr:hover td { background: var(--teal4); }
+.td-ok  { color: var(--teal);  font-weight: 600; }
+.td-warn{ color: var(--amber); font-weight: 600; }
+.td-no  { color: var(--red);   font-weight: 600; }
+/* Scenario card grid */
+.sc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 20px 0; }
+.sc-card {
+  background: var(--paper2); border: 1px solid var(--paper3);
+  border-radius: var(--radius); padding: 18px; transition: .2s;
+}
+.sc-card:hover { border-color: var(--teal3); background: var(--teal4); }
+.sc-title { font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 8px; }
+.sc-body { font-size: 13px; color: var(--ink2); line-height: 1.7; margin-bottom: 10px; }
+.sc-verdict {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11px; font-weight: 600; padding: 4px 11px; border-radius: 20px; margin-bottom: 8px;
+}
+.sc-advice { font-size: 12px; color: var(--ink3); line-height: 1.6; border-top: 1px solid var(--paper3); padding-top: 9px; margin-top: 4px; }
+/* Spectrum bar */
+.spectrum { display: flex; border-radius: 12px; overflow: hidden; border: 1px solid var(--paper3); margin: 22px 0; }
+.sp-item { flex: 1; padding: 20px 16px; text-align: center; }
+.sp-label { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
+.sp-title { font-size: 13px; font-weight: 600; margin-bottom: 6px; line-height: 1.3; }
+.sp-desc { font-size: 11px; color: var(--ink3); line-height: 1.55; }
+.sp-div { width: 1px; background: var(--paper3); flex-shrink: 0; }
+@media(max-width:900px){
+  .sc-grid { grid-template-columns: 1fr; }
+  .spectrum { flex-direction: column; }
+  .sp-div { width: auto; height: 1px; }
+  .task-table { font-size: 12px; }
+  .task-table td, .task-table th { padding: 8px 10px; }
+}
+
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="index.html" class="nav-brand"><div class="nav-brand-icon">智</div><span class="nav-brand-name">智识·AI</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html">首页</a></li>
+    <li><a href="module1.html">模块一</a></li>
+    <li><a href="module2.html">模块二</a></li>
+    <li><a href="module3.html">模块三</a></li>
+    <li><a href="module4.html">模块四</a></li>
+    <li><a href="module5.html">模块五</a></li>
+    <li><a href="module6.html" class="active">模块六</a></li>
+    <li><a href="ethics.html">伦理演练</a></li>
+    <li><a href="resources.html">拓展资源</a></li>
+    <li><a href="dashboard.html">仪表盘</a></li>
+    <li><a href="ethics.html" class="nav-cta">综合演练 →</a></li>
+  </ul>
+  <button class="nav-toggle" id="nav-toggle"><span></span><span></span><span></span></button>
+</nav>
+<nav class="nav-mobile" id="nav-mobile">
+  <a href="index.html">首页</a>
+  <a href="module1.html">模块一</a>
+  <a href="module2.html">模块二</a>
+  <a href="module3.html">模块三</a>
+  <a href="module4.html">模块四</a>
+  <a href="module5.html">模块五</a>
+  <a href="module6.html" class="active">模块六</a>
+  <a href="ethics.html">伦理演练</a>
+  <a href="resources.html">拓展资源</a>
+</nav>
+
+<div class="module-hero-banner" data-num="06"
+  style="--hero-tint:#1b6b3a">
+<style>
+@media(prefers-color-scheme:dark){
+  .module-hero-banner{--hero-tint:#4aad6e}
+  #read-progress{background:linear-gradient(90deg,#4aad6e,#4aad6ecc)}
+}
+</style>
+<div id="read-progress"></div>
+<div class="mhb-inner">
+  <div>
+    <div class="mhb-tag" style="color:#1b6b3a;background:color-mix(in srgb,#1b6b3a 10%,var(--paper))">💡 模块六 · 创造性协作</div>
+    <h1 class="mhb-title">人机协同：<br>让AI放大你的创造力</h1>
+    <p class="mhb-sub">AI最让人担心的不是它「太聪明」，而是你在不知不觉中把创造力「外包」给了它。本模块探索一种不同的合作方式——让AI成为思维的催化剂，而你始终是那个真正在创造的人。</p>
+    <div class="mhb-chips"><span class="mhb-chip">⏱ 约120分钟</span><span class="mhb-chip">📚 5个单元</span><span class="mhb-chip">🔥 进阶级</span></div>
+    <a href="ethics.html" class="mhb-next" style="background:#1b6b3a;margin-top:20px">进入综合伦理演练 →</a>
+  </div>
+  <div>
+    <div class="progress-card">
+      <div class="pc-module-progress">
+        <div style="font-size:12px;font-weight:600;color:var(--ink3);margin-bottom:6px">本模块进度</div>
+        <div class="pc-progress-bar-wrap">
+          <div class="pc-progress-bar-fill" id="overall-prog" style="width:0%"></div>
+        </div>
+        <div class="pc-progress-label">
+          <span id="prog-text">0 / 5 单元完成</span>
+          <span id="prog-pct">0%</span>
+        </div>
+      </div>
+      <div class="pc-title">单元导航（点击跳转）</div>
+      <ul class="pc-list">
+        <li data-target="u1" class="current">6.1 什么是真正的人机协同</li>
+        <li data-target="u2" >6.2 AI在创作流程中的七个角色</li>
+        <li data-target="u3" >6.3 保留你的声音：创作主权实践</li>
+        <li data-target="u4" >6.4 创造力外包的危险信号</li>
+        <li data-target="u5" >6.5 协同工作流：从构思到完成</li>
+      </ul>
+      <div class="pc-unit-dots">
+      <div class="pc-unit-dot" id="dot-u1" title="6.1 什么是真正的人机协同">1</div>
+      <div class="pc-unit-dot" id="dot-u2" title="6.2 AI在创作流程中的七个角色">2</div>
+      <div class="pc-unit-dot" id="dot-u3" title="6.3 保留你的声音：创作主权实践">3</div>
+      <div class="pc-unit-dot" id="dot-u4" title="6.4 创造力外包的危险信号">4</div>
+      <div class="pc-unit-dot" id="dot-u5" title="6.5 协同工作流：从构思到完成">5</div>
+      </div>
+      <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--paper3)">
+        <a href="ethics.html" class="btn btn-teal" style="width:100%;justify-content:center;display:flex;background:#1b6b3a">进入综合伦理演练 →</a>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+
+</div>
+
+<div class="content-section">
+
+<!-- ── 6.1 ── -->
+<div class="unit" id="u1" data-icon="🤝">
+  <div class="unit-num-badge">单元 6.1</div>
+  <div class="unit-title">什么是真正的人机协同</div>
+  <div class="unit-intro" style="margin-bottom:28px">「人机协同」这个词听起来很美好，但在实际使用中，它很容易滑向「人被机器替代」。真正的协同，是一种需要主动设计的工作方式，而不是随便把任务丢给AI就叫协同。</div>
+
+  <div class="content-block">
+    <h3>两种截然不同的「AI辅助创作」</h3>
+    <p>表面上看，这两种方式都叫「借助AI完成了创作」。但它们在本质上完全不同：</p>
+  </div>
+
+  <div class="vs-table">
+    <div class="vs-col vs-bad">
+      <div class="vs-head vs-head-bad">❌ 外包式使用——创造力被替代</div>
+      <ul class="vs-items">
+        <li class="vs-item">把任务整体交给AI，等它生成结果</li>
+        <li class="vs-item">对AI的输出做表面修改后提交</li>
+        <li class="vs-item">当AI说「这样更好」时，直接接受</li>
+        <li class="vs-item">你的角色是：审阅者、编辑者</li>
+        <li class="vs-item">最终作品的核心创意来源于AI</li>
+        <li class="vs-item">你的创造力能力随时间萎缩</li>
+        <li class="vs-item">失去对自己「创作声音」的认知</li>
+      </ul>
+    </div>
+    <div class="vs-col vs-good">
+      <div class="vs-head vs-head-good">✅ 协同式使用——创造力被放大</div>
+      <ul class="vs-items">
+        <li class="vs-item">你先有想法、方向或草稿，再请AI参与</li>
+        <li class="vs-item">AI的输出是原材料，你负责筛选、重构、深化</li>
+        <li class="vs-item">当AI说「这样更好」时，你追问「为什么？我同意吗？」</li>
+        <li class="vs-item">你的角色是：导演、策展人、决策者</li>
+        <li class="vs-item">最终作品的核心创意和判断来源于你</li>
+        <li class="vs-item">你的思维能力随时间增长</li>
+        <li class="vs-item">AI帮你更清楚地看见自己的创作声音</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout callout-teal">
+    <div class="callout-title">🔑 核心原则：主动权从不离手</div>
+    <p>真正的人机协同有一条不变的原则：<strong>无论AI做了多少，你始终掌握最终的判断权和创作方向</strong>。AI可以提供选项、展开可能性、打磨表达——但「这是我想要的」这个判断，永远只能由你来做。</p>
+  </div>
+
+  <div class="content-block">
+    <h3>协同的前提：你得先「有东西」</h3>
+    <p>很多人误以为AI协作是「从零开始」——打开AI，让它帮你从头创造。但最有效的协同恰恰相反：<strong>你先花时间思考、草拟、或至少明确你的方向，然后再引入AI。</strong></p>
+    <p>这个「先想一想」的阶段非常关键，哪怕只是几分钟。它让你有了自己的参照点——当AI给出建议时，你知道「这和我想的一样」还是「这偏离了我的方向」。没有这个参照点，你就无法判断AI的输出是在帮助你，还是在把你带向一个陌生的地方。</p>
+    <p>哪怕你只有一句话的初稿、一个模糊的感觉、或者一个「我不喜欢这个，但我不确定为什么」的直觉——这些都比什么都没有要好得多。把这些告诉AI，而不是让AI替你产生它。</p>
+  </div>
+
+  <div class="quiz-box">
+    <h3>🧠 理解测验 6.1</h3>
+    <div class="quiz-q">你在写一首关于「毕业离别」的诗歌，不知道如何开头。以下哪种做法最符合「协同式」而非「外包式」的人机协同？</div>
+    <div class="quiz-opts">
+      <button class="quiz-opt" onclick="checkQ(this,false,'这是典型的外包式——你把任务整体交给AI，等待它生成，你的角色退化为审阅者。AI产出的诗可能流畅，但它表达的是「统计意义上的离别诗」，而不是你对这次毕业真实的感受。')">告诉AI「帮我写一首关于毕业离别的诗，有点伤感但不要太悲」，从它生成的结果里选一首修改</button>
+      <button class="quiz-opt" onclick="checkQ(this,true,'正确。你先提炼了自己真实的感受（宿舍走廊的气味、那种具体的惆怅），然后让AI帮你找到表达这种感受的方式。AI是语言工具，你是感受的来源。这就是协同。')">先花五分钟写下三个你对这次毕业真实的感受或具体的记忆碎片，然后把它们告诉AI，请它帮你找到把这些感受转化为诗歌意象的方式</button>
+      <button class="quiz-opt" onclick="checkQ(this,false,'「参考」AI生成的诗歌作为「创意灵感」，和直接改写它的界限非常模糊。更重要的是，你仍然是在AI的框架里工作，而不是从你自己的感受出发。')">让AI生成十首不同风格的毕业诗，从中找到一首你觉得「感觉对了」的，以它为基础改写</button>
+      <button class="quiz-opt" onclick="checkQ(this,false,'寻找参考作品没有问题，但这里的目的是「让AI帮你找」——这仍然是在让AI主导你的创作路径。不如先思考你想要什么样的风格，再去搜寻具体的作品。')">让AI推荐一些关于离别的经典诗歌，从它们的意象和结构中获得灵感</button>
+    </div>
+    <div class="feedback" id="fb1"></div>
+  </div>
+</div>
+
+<!-- ── 6.2 ── -->
+<div class="unit" id="u2" data-icon="🎭">
+  <div class="unit-num-badge">单元 6.2</div>
+  <div class="unit-title">AI在创作流程中的七个角色</div>
+  <div class="unit-intro" style="margin-bottom:28px">AI不是一个单一的工具，而是可以在创作的不同阶段扮演不同的角色。了解这七个角色，能帮你更有意识地决定何时、如何引入AI，而不是漫无目的地使用它。</div>
+
+  <div class="amplify-grid">
+    <div class="amp-card" data-step="01">
+      <div class="amp-icon">🌊</div>
+      <div class="amp-title">发散者（Expander）</div>
+      <div class="amp-desc">当你有一个初始想法，让AI快速生成大量衍生方向、变体和可能性。你的任务是筛选，不是全部接受。重点是扩展你的视野，而非替代你的判断。</div>
+    </div>
+    <div class="amp-card" data-step="02">
+      <div class="amp-icon">🪞</div>
+      <div class="amp-title">镜子（Mirror）</div>
+      <div class="amp-desc">把你的草稿或想法反馈给AI，让它告诉你「它理解到了什么」。通过AI的解读，你能看到自己的表达在别人眼中是否清晰、是否传达了你真正想说的。</div>
+    </div>
+    <div class="amp-card" data-step="03">
+      <div class="amp-icon">🗣️</div>
+      <div class="amp-title">辩手（Devil's Advocate）</div>
+      <div class="amp-desc">让AI站在你的对立面，强力反驳你的论点或设计方案。通过回应AI的挑战，你会发现自己论证的薄弱环节，从而主动强化它们。</div>
+    </div>
+    <div class="amp-card" data-step="04">
+      <div class="amp-icon">🔍</div>
+      <div class="amp-title">研究员（Researcher）</div>
+      <div class="amp-desc">用AI快速了解一个你不熟悉的领域的基础知识框架，缩短学习曲线。但记住：AI提供的是起点，而不是终点，重要信息需要独立核实。</div>
+    </div>
+    <div class="amp-card" data-step="05">
+      <div class="amp-icon">✏️</div>
+      <div class="amp-title">润色师（Polisher）</div>
+      <div class="amp-desc">你完成了内容和结构后，让AI在语言层面做精炼：改善措辞、优化节奏、消除冗余。但要保留你自己独特的语言习惯和风格，不要让它「标准化」你的声音。</div>
+    </div>
+    <div class="amp-card" data-step="06">
+      <div class="amp-icon">🔀</div>
+      <div class="amp-title">重构者（Reframer）</div>
+      <div class="amp-desc">当你陷入思维定势，让AI用完全不同的角度或框架重新描述同一个问题。这不是要你接受AI的框架，而是用陌生感打破你自己的认知惯性。</div>
+    </div>
+    <div class="amp-card" data-step="07">
+      <div class="amp-icon">⚡</div>
+      <div class="amp-title">原型师（Prototyper）</div>
+      <div class="amp-desc">快速生成一个粗糙的草稿原型，让你有东西可以反应和修改。你对「我不喜欢这个」的直觉反应，往往比你对「我喜欢什么」的主动构思更容易被激发。</div>
+    </div>
+  </div>
+
+  <div class="callout callout-amber">
+    <div class="callout-title">⚠️ 角色混淆的危险</div>
+    <p>每个角色都有其适用的阶段和边界。当你让「润色师」介入得太早（内容还没成形就开始打磨语言），或让「原型师」的草稿直接变成最终作品，创作主权就开始悄悄转移。<strong>在使用AI之前，先想清楚你现在需要的是哪个角色，以及它的介入边界在哪里。</strong></p>
+  </div>
+
+  <div class="content-block">
+    <h3>不同学科场景的角色应用</h3>
+    <p><strong>人文社科写作：</strong>先用「辩手」检验论点，再用「润色师」打磨语言表达——顺序不能反过来。用「发散者」扩展论证方向，而非生成结论。</p>
+    <p><strong>理工科项目：</strong>用「研究员」快速了解相关技术背景，用「原型师」生成可供批判的代码框架——但每一行代码都必须由你理解和审核。</p>
+    <p><strong>创意写作：</strong>「镜子」是最有价值的角色——把你的草稿给AI，不是让它改写，而是让它告诉你读者会如何理解这段文字。</p>
+    <p><strong>设计与艺术：</strong>「重构者」最有用——当你陷入某个视觉惯性，让AI用语言描述同一个概念的完全不同的视觉方向，用来打破定势。</p>
+  </div>
+</div>
+
+<!-- ── 6.3 ── -->
+<div class="unit" id="u3" data-icon="🎨">
+  <div class="unit-num-badge">单元 6.3</div>
+  <div class="unit-title">保留你的声音：创作主权的实践方法</div>
+  <div class="unit-intro" style="margin-bottom:28px">「我的声音」是你在写作或创作中独特的表达方式——你选择的词汇、你处理节奏的习惯、你看待问题的角度。AI最隐蔽的风险，是让你的声音在不知不觉中被「平均化」。</div>
+
+  <div class="content-block">
+    <h3>什么是「平均化」危险？</h3>
+    <p>AI是在海量人类文字上训练的，它的语言输出是统计意义上的「平均水平」——流畅、清晰、符合读者预期，但缺乏个性。当你让AI「优化」你的写作，它往往会：去掉那些不寻常的词汇选择（因为它们在训练数据中不常见）、平滑那些有意为之的节奏断裂、用「更标准」的表达替代你独特的句式。</p>
+    <p>久而久之，你的写作会越来越「AI味」——不是因为你用了AI，而是因为你让AI塑造了你的声音。</p>
+  </div>
+
+  <div class="voice-demo">
+    <div class="vd-head">
+      <div class="vd-title">声音保留实验室</div>
+      <div class="vd-badge">交互示例</div>
+    </div>
+    <div class="vd-tabs">
+      <button class="vd-tab active" onclick="switchVD(0,this)">场景一：学术论文语段</button>
+      <button class="vd-tab" onclick="switchVD(1,this)">场景二：个人陈述开头</button>
+      <button class="vd-tab" onclick="switchVD(2,this)">场景三：创意散文</button>
+    </div>
+    <div class="vd-panels">
+
+      <!-- Panel 0 -->
+      <div class="vd-panel active" id="vdp0">
+        <div class="vd-original-label">📄 作者原稿</div>
+        <div class="vd-original">「这个政策表面上是为了保护消费者，但它实际上在保护谁？」每次我重新读这句话，都觉得自己在问错了问题。不是保护谁的问题，是谁有权定义「保护」本身。</div>
+        <div class="vd-prompt-box">
+          <strong style="color:#7a5800">❌ 外包式提示词：</strong><br>「帮我把这段话写得更学术、更正式，适合学术论文。」
+        </div>
+        <div class="vd-result-label">🤖 AI「优化」后</div>
+        <div class="vd-result" style="background:#fff8f8;color:var(--red)">该政策表面上以保护消费者权益为目标，然而在实际运作中，其保护对象及保护机制的合理性仍有待商榷。更根本的问题在于，「保护」概念本身的定义权归属，在现行政策框架下尚未得到充分厘清。</div>
+        <div class="vd-analysis">⚠️ <strong>发生了什么：</strong>原稿中那个反问句的锋利感消失了；「我」的声音（「每次我重新读这句话」）被抹去；「谁有权定义」这个核心问题被稀释成官僚语言。文字变「正式」了，但失去了原来的批判锋芒和个人洞察。</div>
+        <div style="margin-top:16px">
+        <div class="vd-prompt-box">
+          <strong style="color:#7a5800">✅ 协同式提示词：</strong><br>「我有一段论文初稿，我想保留它的批判性语气和反问句结构，但需要加入一个更清晰的理论铺垫（关于政策话语中的权力关系）。请在不改变原句的情况下，建议在哪里、加入什么样的铺垫。」
+        </div>
+        <div class="vd-analysis">✅ <strong>为什么更好：</strong>你明确了「不改变原句」的边界；你告诉AI具体需要什么（理论铺垫）；你在邀请AI作为「补充者」而非「替换者」。你的声音完整地保留，AI只做了你明确需要它做的事。</div>
+        </div>
+      </div>
+
+      <!-- Panel 1 -->
+      <div class="vd-panel" id="vdp1">
+        <div class="vd-original-label">📄 作者原稿</div>
+        <div class="vd-original">我不确定我是不是「对」的申请者。但我知道有一个问题我已经想了三年：为什么我们把「成功」说得那么理所当然，却很少问「对谁的成功」？</div>
+        <div class="vd-prompt-box">
+          <strong style="color:#7a5800">❌ 外包式提示词：</strong><br>「帮我把这段个人陈述的开头写得更有说服力，展示我的热情和潜力。」
+        </div>
+        <div class="vd-result" style="background:#fff8f8;color:var(--red)">自幼便对社会公正与发展议题抱有浓厚热忱，贵校社会学研究生项目的学术氛围与研究方向高度契合本人的学术志向。本人深信，通过系统性的学术训练，能够为相关领域的知识积累贡献应有力量……</div>
+        <div class="vd-analysis">⚠️ <strong>发生了什么：</strong>一个真实的、带有不确定感的声音（「我不确定我是不是对的申请者」），被替换成了千篇一律的「申请套话」。审核委员会每年看数百份这样的开头。原稿的不寻常，恰恰是它的优势，而AI抹去了这个优势。</div>
+        <div style="margin-top:16px">
+        <div class="vd-prompt-box">
+          <strong style="color:#7a5800">✅ 协同式提示词：</strong><br>「我的个人陈述开头有一个不太寻常的切入点——我承认了不确定性，然后引入了一个我思考了三年的问题。我想保留这个结构，但我担心「不确定」的开头会显得缺乏自信。请告诉我这个开头的潜在风险，以及在不改变核心语气的前提下，如何在下一段建立起更有说服力的论述。」
+        </div>
+        <div class="vd-analysis">✅ <strong>为什么更好：</strong>你解释了你为什么做了这个选择；你明确了你的担忧；你要求AI帮你解决一个具体问题（下一段如何接），而不是改写开头。AI成为了你的写作顾问，而不是替笔人。</div>
+        </div>
+      </div>
+
+      <!-- Panel 2 -->
+      <div class="vd-panel" id="vdp2">
+        <div class="vd-original-label">📄 作者原稿</div>
+        <div class="vd-original">外婆的厨房永远有一种气味，说不清楚是什么，但每次闻到就知道：这里是安全的。她切菜的声音比钟表还准。我长大以后，开始觉得那种准确本身就是一种哀愁。</div>
+        <div class="vd-prompt-box">
+          <strong style="color:#7a5800">❌ 外包式提示词：</strong><br>「帮我把这段散文写得更有文学感，更打动人。」
+        </div>
+        <div class="vd-result" style="background:#fff8f8;color:var(--red)">外婆厨房里弥漫着一种难以言说的气息，那是岁月与温情交织的味道，每每闻及，心中便涌起一股安然与归属。她切菜的节奏恒久而稳定，如同时间本身的律动。而当我渐渐长大，才在那份规律中感受到一丝难以言喻的忧伤……</div>
+        <div class="vd-analysis">⚠️ <strong>发生了什么：</strong>「说不清楚是什么」变成了「难以言说」——后者更「文学」，但失去了前者那种真实的口语感；「比钟表还准」这个朴素有力的比喻，被替换成了「如同时间本身的律动」这种陈词滥调；整体语气从个人的、直接的，变成了泛滥的抒情腔。</div>
+        <div style="margin-top:16px">
+        <div class="vd-prompt-box">
+          <strong style="color:#7a5800">✅ 协同式提示词：</strong><br>「这段散文的最后一句话——『我开始觉得那种准确本身就是一种哀愁』——是我最想保留的核心洞察。但我感觉从第一句到最后一句的跳跃太快了。请帮我思考：在不改变第一句和最后一句的情况下，中间可以加入什么样的细节或感受，让这个从『安全感』到『哀愁』的转变更有层次？给我三个方向，不要帮我写完整，只给方向。」
+        </div>
+        <div class="vd-analysis">✅ <strong>为什么更好：</strong>你明确了「不改变第一句和最后一句」的硬边界；你提出了一个具体的结构性问题（跳跃太快）；你要求的是「方向」而非「成品」——保留了你自己最后写作的空间和权利。</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="content-block">
+    <h3>建立「声音档案」：认识你自己的创作特征</h3>
+    <p>你能描述自己的写作风格吗？很多人无法。而当你无法描述它时，你就无法保护它。以下是建立「声音档案」的实践方法：</p>
+    <p><strong>步骤一：</strong>找出三到五篇你认为最能代表自己的写作作品（不需要是「最好的」，而是「最像你的」）。</p>
+    <p><strong>步骤二：</strong>把它们发给AI，请它描述这些文字的共同特征——句式偏好、词汇风格、论述方式、节奏特点。</p>
+    <p><strong>步骤三：</strong>审阅AI的描述，修正它不准确的地方，补充它没有捕捉到的特征。</p>
+    <p><strong>步骤四：</strong>把这个「声音档案」保存下来，在每次请AI协助写作之前，把它提供给AI，并明确说：「请在你的建议中保留这些特征。」</p>
+  </div>
+</div>
+
+<!-- ── 6.4 ── -->
+<div class="unit" id="u4" data-icon="⚠️">
+  <div class="unit-num-badge">单元 6.4</div>
+  <div class="unit-title">创造力外包的危险信号</div>
+  <div class="unit-intro" style="margin-bottom:28px">创造力外包是一个渐进的过程，很少有人是一次性决定「从今天起让AI替我创作」。更常见的模式是：一次次的小小便利，累积成习惯，最后你发现自己已经不知道怎么独立开始一个创作项目了。</div>
+
+  <div class="danger-grid">
+    <div class="danger-card">
+      <div class="danger-icon">🔇</div>
+      <div class="danger-title">空白页恐惧加剧</div>
+      <div class="danger-desc">你越来越无法面对一个空白的文档。每次开始创作，第一个动作是打开AI，而不是先自己想一想。</div>
+      <div class="danger-counter"><strong>应对：</strong>规定自己在接触AI之前，先花十分钟写下任何东西——哪怕是「我不知道从哪里开始」。</div>
+    </div>
+    <div class="danger-card">
+      <div class="danger-icon">🎭</div>
+      <div class="danger-title">声音辨识度下降</div>
+      <div class="danger-desc">读你自己一年前写的文字，感觉比现在「更像你自己」。或者，你越来越难以区分哪些句子是你写的，哪些是AI写的。</div>
+      <div class="danger-counter"><strong>应对：</strong>定期做「纯手写练习」——完全不使用AI，写一段任意主题的文字，感受你最原始的表达方式。</div>
+    </div>
+    <div class="danger-card">
+      <div class="danger-icon">🤷</div>
+      <div class="danger-title">判断力钝化</div>
+      <div class="danger-desc">当面对AI的两个建议版本，你发现自己越来越难以判断哪个更好，或者越来越倾向于「选AI推荐的那个」。</div>
+      <div class="danger-counter"><strong>应对：</strong>在比较AI版本之前，先写下你自己对这个问题的判断，再对照AI的建议。强迫自己先有立场。</div>
+    </div>
+    <div class="danger-card">
+      <div class="danger-icon">⏩</div>
+      <div class="danger-title">跳过思考阶段</div>
+      <div class="danger-desc">你开始把「提问AI」当作思考的替代，而不是思考的延伸。遇到问题，不再先尝试自己解决，直接问AI。</div>
+      <div class="danger-counter"><strong>应对：</strong>设置「思考等待期」——遇到问题，先给自己五分钟独立思考的时间，再决定是否向AI求助。</div>
+    </div>
+    <div class="danger-card">
+      <div class="danger-icon">📉</div>
+      <div class="danger-title">独立完成质量下降</div>
+      <div class="danger-desc">当你不能使用AI时（考试、现场演讲、即兴写作），你的表现明显比有AI辅助时差，而且差距越来越大。</div>
+      <div class="danger-counter"><strong>应对：</strong>定期进行「无AI模拟」——设定一段时间完全不使用AI完成某类任务，维持独立能力的基础。</div>
+    </div>
+    <div class="danger-card">
+      <div class="danger-icon">😰</div>
+      <div class="danger-title">成果焦虑转移</div>
+      <div class="danger-desc">你开始更担心「AI给的答案是否足够好」，而不是「我对这个问题的理解是否足够深」。成果导向压倒了过程价值。</div>
+      <div class="danger-counter"><strong>应对：</strong>在每次创作任务开始时，先写下「通过这个任务，我想发展什么能力」，把注意力从结果拉回过程。</div>
+    </div>
+  </div>
+
+  <div class="callout callout-blue">
+    <div class="callout-title">📌 自我评估：你现在在哪里？</div>
+    <p>以上六个危险信号，你目前有几个符合？1-2个是正常的初期警觉，3-4个意味着需要有意识地调整使用习惯，5-6个建议立即进行一段「AI断食期」，重新建立与自己创造力的直接连接。</p>
+  </div>
+
+  <div class="quiz-box">
+    <h3>🧠 理解测验 6.4</h3>
+    <div class="quiz-q">小明发现自己在课堂上做笔记时，速度越来越慢，因为他总是下意识地想着「等一下可以让AI整理」。这符合哪种创造力外包的危险信号，应该如何应对？</div>
+    <div class="quiz-opts">
+      <button class="quiz-opt" onclick="checkQ4(this,false,'这不是「声音辨识度下降」的表现。这个信号更多关于写作风格的同质化，而小明的问题是思维参与度下降——上课时不再主动处理信息。')">声音辨识度下降；应该做更多「纯手写练习」来找回自己的写作风格</button>
+      <button class="quiz-opt" onclick="checkQ4(this,true,'正确。小明在上课时就已经开始「外包」主动信息处理的过程，把本应自己完成的「理解和提炼」推给了AI。这是「跳过思考阶段」的表现。应对方法是：先独立完成笔记，将AI整理功能作为事后的「补充核对」，而非实时的「替代处理」。')">跳过思考阶段；应该先独立完成笔记，把AI整理作为事后核对而非实时替代</button>
+      <button class="quiz-opt" onclick="checkQ4(this,false,'成果焦虑转移是指更关注AI输出质量而非自身理解深度。小明的问题是在思考过程中就开始依赖AI，而不是对最终成果的焦虑。')">成果焦虑转移；应该在任务开始前写下想发展的能力</button>
+      <button class="quiz-opt" onclick="checkQ4(this,false,'空白页恐惧是指无法独立开始创作，而小明的问题是在「过程中」放弃主动处理。两者有相似之处，但更精确的诊断是「跳过思考阶段」。')">空白页恐惧加剧；应该在使用AI前先自己写十分钟</button>
+    </div>
+    <div class="feedback" id="fb4"></div>
+  </div>
+</div>
+
+<!-- ── 6.5 ── -->
+<div class="unit" id="u5" data-icon="🔄">
+  <div class="unit-num-badge">单元 6.5</div>
+  <div class="unit-title">协同工作流：从构思到完成的完整实践</div>
+  <div class="unit-intro" style="margin-bottom:28px">把前面学到的所有内容整合成一个可操作的完整工作流。这个流程适用于论文写作、创意项目、研究报告等各类较长的创作任务。</div>
+
+  <div class="workflow">
+    <div class="wf-step">
+      <div class="wf-num">1</div>
+      <div class="wf-body">
+        <div class="wf-title">独立构思阶段（AI禁区）</div>
+        <div class="wf-desc">在任何AI介入之前，花至少15-30分钟独立思考：这个任务的核心问题是什么？我已知什么？我真正想表达什么立场或观点？把这些写下来，哪怕只是混乱的碎片。这个阶段的产物是你整个创作的「锚点」——后续与AI的所有互动都会回到这里核对。</div>
+        <div class="wf-prompt">💡 <strong>关键行动：</strong>写下三件事——「我对这个话题的初始直觉」「我认为最重要的问题是」「我不确定的地方在于」</div>
+      </div>
+    </div>
+    <div class="wf-step">
+      <div class="wf-num">2</div>
+      <div class="wf-body">
+        <div class="wf-title">知识补充阶段（AI作为研究员）</div>
+        <div class="wf-desc">带着你在阶段一形成的问题，让AI帮你快速了解相关背景知识、已有的研究框架、或专业词汇。但每次获取信息后，都要回到阶段一的「锚点」问自己：这些信息改变了我的初始直觉吗？如何改变的？</div>
+        <div class="wf-prompt">💡 <strong>示例提示词：</strong>「我正在研究[话题]，我目前的理解是[你的初步认识]。我需要了解这个领域的研究者通常如何界定[具体概念]，以及目前存在哪些主要的争议或分歧。」</div>
+      </div>
+    </div>
+    <div class="wf-step">
+      <div class="wf-num">3</div>
+      <div class="wf-body">
+        <div class="wf-title">框架建立阶段（AI作为发散者）</div>
+        <div class="wf-desc">你已经有了初步判断，现在让AI帮你扩展论证结构的可能性——不是让它决定结构，而是让它提供多个备选框架供你评估和选择。你的判断是：哪个框架最符合你想表达的核心观点？</div>
+        <div class="wf-prompt">💡 <strong>示例提示词：</strong>「我的核心论点是[你的观点]，我的目标受众是[谁]。请提供三到四种不同的论证结构框架，说明每种框架的优势和适用场景，不要帮我写内容，只给结构方向。」</div>
+      </div>
+    </div>
+    <div class="wf-step">
+      <div class="wf-num">4</div>
+      <div class="wf-body">
+        <div class="wf-title">起草阶段（你主导，AI待命）</div>
+        <div class="wf-desc">基于你选择的框架，自己动手写第一稿。这个阶段AI的角色是「随时可以咨询的伙伴」，而不是主要生产者。当你卡住时，可以描述你的卡点向AI求助，但让AI给你「思考方向」而不是「直接答案」。</div>
+        <div class="wf-prompt">💡 <strong>卡住时的提示词：</strong>「我在写[具体段落]，我想表达的核心意思是[X]，但我找不到好的表达方式。请不要直接帮我写，而是问我三个问题，帮我把这个想法梳理得更清晰。」</div>
+      </div>
+    </div>
+    <div class="wf-step">
+      <div class="wf-num">5</div>
+      <div class="wf-body">
+        <div class="wf-title">批判性检验阶段（AI作为辩手）</div>
+        <div class="wf-desc">完成初稿后，让AI从批判者的角度审视你的论证：找出逻辑漏洞、提出你可能忽略的反驳、指出论证跳跃的地方。你的任务是：决定哪些批评是有价值的，哪些是AI误解了你的意图，并主动修改你认同的部分。</div>
+        <div class="wf-prompt">💡 <strong>示例提示词：</strong>「以下是我的论文初稿。请作为一位严格的同行评审者，找出最强的三个反驳论点，以及你认为论证最薄弱的两个地方。不要建议我如何修改，只告诉我问题在哪里。」</div>
+      </div>
+    </div>
+    <div class="wf-step">
+      <div class="wf-num">6</div>
+      <div class="wf-body">
+        <div class="wf-title">声音核查与润色阶段（AI作为润色师）</div>
+        <div class="wf-desc">在内容和逻辑已经稳固之后，才进入语言层面的打磨。在这个阶段，必须给AI提供你的「声音档案」，明确要求它在润色时保留你的语言特征，并对每一处AI的修改建议做主动判断：这改得更好了，还是改掉了我的声音？</div>
+        <div class="wf-prompt">💡 <strong>示例提示词：</strong>「以下是我的写作风格特征：[声音档案]。请帮我润色以下段落的语言表达，重点改善[具体问题：句子过长/措辞重复/转折不自然]，但保留我的语言习惯，不要改变句式结构。」</div>
+      </div>
+    </div>
+    <div class="wf-step">
+      <div class="wf-num">7</div>
+      <div class="wf-body">
+        <div class="wf-title">声明与反思阶段</div>
+        <div class="wf-desc">完成作品后，花五分钟回顾整个创作过程：AI在哪些阶段真正帮到了你？在哪些地方你发现自己过度依赖了它？这次协同对你的能力发展有帮助吗？同时，根据课程要求，撰写适当的AI使用声明。</div>
+        <div class="wf-prompt">💡 <strong>反思问题：</strong>「如果明天我要完成一个类似的项目，但完全不能使用AI，我有没有因为这次的协同过程而学到了什么，让我独立完成时更有把握？」</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 自我检查清单 -->
+  <div class="self-check">
+    <div style="font-size:16px;font-weight:600;color:var(--ink);margin-bottom:6px">📋 创造性协同自我检查清单</div>
+    <div style="font-size:13px;color:var(--ink3);margin-bottom:20px">在完成一个AI辅助创作任务后，用以下问题检验这次协同的质量。点击打勾。</div>
+    <div id="sc-list">
+      <div class="sc-q-item" onclick="toggleSC(this)">
+        <div class="sc-checkbox">✓</div>
+        <div class="sc-q-text">在接触AI之前，我已经有了自己的初步想法或方向，而不是让AI替我从零开始</div>
+      </div>
+      <div class="sc-q-item" onclick="toggleSC(this)">
+        <div class="sc-checkbox">✓</div>
+        <div class="sc-q-text">我能清楚地说出「AI做了什么」和「我做了什么」，两者之间的边界是清晰的</div>
+      </div>
+      <div class="sc-q-item" onclick="toggleSC(this)">
+        <div class="sc-checkbox">✓</div>
+        <div class="sc-q-text">最终作品的核心观点、判断和立场来自我，而不是AI</div>
+      </div>
+      <div class="sc-q-item" onclick="toggleSC(this)">
+        <div class="sc-checkbox">✓</div>
+        <div class="sc-q-text">我主动拒绝了AI的一些建议，因为它们不符合我的判断或风格</div>
+      </div>
+      <div class="sc-q-item" onclick="toggleSC(this)">
+        <div class="sc-checkbox">✓</div>
+        <div class="sc-q-text">读最终作品，我感觉它是「我的」，而不是「AI的」</div>
+      </div>
+      <div class="sc-q-item" onclick="toggleSC(this)">
+        <div class="sc-checkbox">✓</div>
+        <div class="sc-q-text">通过这次协同过程，我学到了新的知识或发展了某种能力</div>
+      </div>
+      <div class="sc-q-item" onclick="toggleSC(this)">
+        <div class="sc-checkbox">✓</div>
+        <div class="sc-q-text">如果需要，我能够按照课程要求，诚实地声明AI的使用情况</div>
+      </div>
+    </div>
+    <div class="sc-score" id="sc-score">勾选上方项目，查看你的协同质量评估</div>
+  </div>
+
+  <!-- 个人承诺 -->
+  <div class="pledge">
+    <div class="pledge-title">🎓 模块六学习承诺</div>
+    <div class="pledge-items">
+      <div class="pledge-item">
+        <div class="pledge-num">1</div>
+        <div class="pledge-text"><strong>我承诺先思考，再协作。</strong>在任何创作任务中，我会在接触AI之前先独立思考，形成自己的初步判断，再决定如何引入AI的参与。</div>
+      </div>
+      <div class="pledge-item">
+        <div class="pledge-num">2</div>
+        <div class="pledge-text"><strong>我承诺保护自己的声音。</strong>我会主动识别和抵制AI对我创作个性的「平均化」，定期做不借助AI的独立创作练习，维持对自己声音的清醒认知。</div>
+      </div>
+      <div class="pledge-item">
+        <div class="pledge-num">3</div>
+        <div class="pledge-text"><strong>我承诺监测依赖信号。</strong>我会定期检查自己是否出现创造力外包的危险信号，一旦发现，主动调整使用习惯，而不是等到能力退化后才意识到问题。</div>
+      </div>
+      <div class="pledge-item">
+        <div class="pledge-num">4</div>
+        <div class="pledge-text"><strong>我承诺让AI放大我，而非替代我。</strong>每次使用AI协作后，我会问自己：「这次协同让我更有能力了，还是更依赖它了？」——并以此作为调整下一次使用方式的依据。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout callout-teal">
+    <div class="callout-title">🎉 恭喜完成全部六个模块！</div>
+    <p>从理解AI的本质（模块一），到守住学术诚信的边界（模块二），到高效沟通的提示词技巧（模块三），到不被AI带跑的事实核查（模块四），到复杂情境的伦理判断（模块五），再到今天的创造性协作（模块六）——你已经建立了一套完整的生成式AI素养框架。</p>
+    <p style="margin-top:10px">最后一步：前往<strong>伦理情境综合演练</strong>，用7个真实场景检验你的综合判断力。</p>
+  </div>
+</div>
+
+</div><!-- /content-section -->
+
+
+
+<div class="module-complete-banner">
+  <h3>🎓 全部六个模块完成！</h3>
+  <p>恭喜你！你已经建立了完整的生成式AI素养框架。现在通过综合伦理演练，检验你的综合判断力。</p>
+  <a href="ethics.html" style="display:inline-flex;align-items:center;gap:8px;background:var(--teal);color:#fff;padding:11px 24px;border-radius:10px;text-decoration:none;font-size:14px;font-weight:500;box-shadow:0 3px 12px rgba(13,110,90,.3)">开始综合伦理演练 →</a>
+</div>
+<div class="inline-cta">
+  <div class="inline-cta-text">
+    <h4>六大模块全部完成！综合检验你的判断力</h4>
+    <p>通过7个真实伦理困境场景，把你学到的所有素养付诸实践，看看你的得分。</p>
+  </div>
+  <a href="ethics.html">开始综合伦理演练 →</a>
+</div>
+<div class="module-nav-footer">
+  <div class="mnf-inner">
+    <a href="module5.html" class="mnf-card">
+        <div class="mnf-card-icon">⚖️</div>
+        <div><div class="mnf-card-dir">← 上一模块</div><div class="mnf-card-name">模块五：伦理与责任</div></div>
+      </a>
+    <a href="ethics.html" class="mnf-card next is-teal">
+        <div><div class="mnf-card-dir">下一步 →</div><div class="mnf-card-name">综合伦理演练</div></div>
+        <div class="mnf-card-icon">🎯</div>
+      </a>
+  </div>
+</div>
+<section class="resources-section">
+  <div class="resources-inner">
+    <div class="resources-label">延伸学习</div>
+    <div class="resources-title">模块六拓展资源</div>
+    <div class="resources-sub">探索人机协同创作的前沿思考，保持对创造力与AI关系的持续反思。</div>
+    <div class="resources-grid">
+      <div class="resource-group">
+        <div class="rg-head"><div class="rg-head-tag" style="color:var(--teal)">📖 创意与AI</div><div class="rg-head-title">深度阅读</div></div>
+        <ul class="rg-items">
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--blue3)">📄</div><a href="https://www.nytimes.com/2023/04/15/arts/ai-creativity-artists.html" target="_blank"><div class="rg-item-title">AI与创造力：艺术家们的回应</div><div class="rg-item-meta">NYT · 英文 · 创意界对AI的真实回应</div></a></li>
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--blue3)">📄</div><a href="https://hbr.org/2023/07/how-to-use-ai-as-a-thought-partner" target="_blank"><div class="rg-item-title">如何将AI用作思维伙伴</div><div class="rg-item-meta">Harvard Business Review · 英文 · 实践建议</div></a></li>
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--blue3)">📊</div><a href="https://www.nature.com/articles/d41586-023-02980-0" target="_blank"><div class="rg-item-title">Scientists use AI to design proteins — now what?</div><div class="rg-item-meta">Nature · AI与科学创造力的边界</div></a></li>
+        </ul>
+      </div>
+      <div class="resource-group">
+        <div class="rg-head"><div class="rg-head-tag" style="color:var(--teal)">🎬 思维激发</div><div class="rg-head-title">演讲与访谈</div></div>
+        <ul class="rg-items">
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--red3)">▶</div><a href="https://www.youtube.com/watch?v=Pk-G1WQOG5Q" target="_blank"><div class="rg-item-title">AI as a Creative Collaborator (TED)</div><div class="rg-item-meta">TED · YouTube · 约15分钟</div></a></li>
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--red3)">▶</div><a href="https://www.youtube.com/watch?v=2Oe4fREMbSI" target="_blank"><div class="rg-item-title">The Future of Human Creativity with AI</div><div class="rg-item-meta">MIT Media Lab · YouTube · 约45分钟</div></a></li>
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--red3)">▶</div><a href="https://www.youtube.com/watch?v=jPhJbKBuNnA" target="_blank"><div class="rg-item-title">How AI Is Already Changing Art</div><div class="rg-item-meta">Vox · YouTube · 约12分钟</div></a></li>
+        </ul>
+      </div>
+      <div class="resource-group">
+        <div class="rg-head"><div class="rg-head-tag" style="color:var(--teal)">🛠️ 创作工具</div><div class="rg-head-title">协同实践平台</div></div>
+        <ul class="rg-items">
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--amber3)">🔧</div><a href="https://runway.ml/" target="_blank"><div class="rg-item-title">Runway ML</div><div class="rg-item-meta">Runway · 创意视频与图像AI协作工具</div></a></li>
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--blue3)">📊</div><a href="https://www.notion.so/product/ai" target="_blank"><div class="rg-item-title">Notion AI</div><div class="rg-item-meta">Notion · 写作与思维整理的AI协作场景</div></a></li>
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--blue3)">📊</div><a href="https://obsidian.md/" target="_blank"><div class="rg-item-title">Obsidian 思维导图</div><div class="rg-item-meta">Obsidian · 知识管理与创意发展系统</div></a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+<footer><div class="footer-inner">
+  <div><div class="footer-brand">智识·AI</div><div class="footer-note">大学生生成式AI素养学习平台</div></div>
+  <div class="footer-links"><a href="index.html">首页</a><a href="module5.html">上一模块</a><a href="ethics.html">伦理演练</a></div>
+</div></footer>
+
+<script>
+/* 测验 */
+function checkQ(btn,ok,msg){
+  document.querySelectorAll('#u1 .quiz-opt').forEach(b=>{b.classList.add('disabled');b.onclick=null;});
+  btn.classList.add(ok?'correct':'wrong');
+  const f=document.getElementById('fb1');
+  f.textContent=(ok?'✓ ':'✗ ')+msg;
+  f.className='feedback '+(ok?'feedback-correct':'feedback-wrong')+' show';
+  if(ok && window.gaiMarkQuizPassed) window.gaiMarkQuizPassed('quiz-module6');
+}
+function checkQ4(btn,ok,msg){
+  document.querySelectorAll('#u4 .quiz-opt').forEach(b=>{b.classList.add('disabled');b.onclick=null;});
+  btn.classList.add(ok?'correct':'wrong');
+  const f=document.getElementById('fb4');
+  f.textContent=(ok?'✓ ':'✗ ')+msg;
+  f.className='feedback '+(ok?'feedback-correct':'feedback-wrong')+' show';
+}
+
+/* 声音示例切换 */
+function switchVD(i,btn){
+  document.querySelectorAll('.vd-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.vd-panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('vdp'+i).classList.add('active');
+}
+
+/* 自我检查清单 */
+function toggleSC(item){
+  item.classList.toggle('checked');
+  updateScore();
+}
+function updateScore(){
+  const total=document.querySelectorAll('.sc-q-item').length;
+  const checked=document.querySelectorAll('.sc-q-item.checked').length;
+  const score=document.getElementById('sc-score');
+  const pct=Math.round(checked/total*100);
+  let msg='',bg='',color='';
+  if(checked===0){msg='勾选上方项目，查看你的协同质量评估';bg='var(--paper)';color='var(--ink3)';}
+  else if(pct>=86){msg=`✓ ${checked}/${total}｜优秀的协同质量！你真正做到了「人主AI辅」的协作模式。`;bg='var(--teal3)';color='var(--teal)';}
+  else if(pct>=57){msg=`△ ${checked}/${total}｜良好，但仍有提升空间。留意未勾选的项目，思考下一次如何改进。`;bg='var(--amber3)';color='var(--amber)';}
+  else{msg=`○ ${checked}/${total}｜这次协同中AI的主导性较强。建议回顾七步工作流，在下一个项目中主动设计更多「独立阶段」。`;bg='var(--red3)';color='var(--red)';}
+  score.textContent=msg;
+  score.style.background=bg;
+  score.style.color=color;
+}
+
+/* 侧边栏高亮 */
+const ids=['u1','u2','u3','u4','u5'];
+const items=document.querySelectorAll('.pc-list li');
+window.addEventListener('scroll',()=>{
+  let cur=0;
+  ids.forEach((id,i)=>{const el=document.getElementById(id);if(el&&window.scrollY>el.offsetTop-200)cur=i;});
+  items.forEach((li,i)=>li.classList.toggle('current',i===cur));
+});
+document.getElementById('nav-toggle').addEventListener('click',()=>document.getElementById('nav-mobile').classList.toggle('open'));
+document.querySelectorAll('.pc-list li[data-target]').forEach(li=>{
+  li.addEventListener('click',()=>{const el=document.getElementById(li.dataset.target);if(el)window.scrollTo({top:el.offsetTop-84,behavior:'smooth'});});
+});
+const _pcItems=document.querySelectorAll('.pc-list li[data-target]');
+window.addEventListener('scroll',()=>{
+  let cur=0;
+  _pcItems.forEach((li,i)=>{const el=document.getElementById(li.dataset.target);if(el&&window.scrollY>el.offsetTop-200)cur=i;});
+  _pcItems.forEach((li,i)=>li.classList.toggle('current',i===cur));
+});
+document.querySelectorAll('.acc-header').forEach(h=>h.addEventListener('click',()=>h.closest('.acc-item').classList.toggle('open')));
+</script>
+<script>
+  /* 生产环境：把下方地址改为你的服务器域名，例如 'https://yourdomain.com' */
+  window.GAI_API_BASE = window.location.origin;
+</script>
+<script src="app.js">
+// Reading progress bar
+window.addEventListener('scroll', () => {
+  const doc = document.documentElement;
+  const scrolled = doc.scrollTop / (doc.scrollHeight - doc.clientHeight);
+  const bar = document.getElementById('read-progress');
+  if (bar) bar.style.width = Math.round(scrolled * 100) + '%';
+});
+
+// Unit dot + sidebar sync with completion tracking
+const _unitIds = ['u1', 'u2', 'u3', 'u4', 'u5'];
+const _totalUnits = 5;
+let _completedUnits = new Set();
+
+function _updateProgress() {
+  const pct = Math.round(_completedUnits.size / _totalUnits * 100);
+  const bar = document.getElementById('overall-prog');
+  const txt = document.getElementById('prog-text');
+  const pctEl = document.getElementById('prog-pct');
+  if (bar) bar.style.width = pct + '%';
+  if (txt) txt.textContent = _completedUnits.size + ' / ' + _totalUnits + ' 单元完成';
+  if (pctEl) pctEl.textContent = pct + '%';
+}
+
+// Hook into gaiMarkUnitComplete to update dots
+const _origMark = window.gaiMarkQuizPassed;
+window.gaiMarkQuizPassed = function(id) {
+  _completedUnits.add(id);
+  const dot = document.getElementById('dot-' + id);
+  if (dot) dot.classList.add('active');
+  _updateProgress();
+  if (_origMark) _origMark(id);
+};
+
+// Observe units for scroll completion
+const _pcItems = document.querySelectorAll('.pc-list li[data-target]');
+window.addEventListener('scroll', () => {
+  let cur = 0;
+  _pcItems.forEach((li, i) => {
+    const el = document.getElementById(li.dataset.target);
+    if (el && window.scrollY > el.offsetTop - 200) cur = i;
+  });
+  _pcItems.forEach((li, i) => li.classList.toggle('current', i === cur));
+
+  // Mark unit as read when scrolled past
+  _pcItems.forEach((li) => {
+    const el = document.getElementById(li.dataset.target);
+    if (el && window.scrollY > el.offsetTop + el.offsetHeight * 0.6) {
+      const uid = li.dataset.target;
+      if (!_completedUnits.has(uid)) {
+        _completedUnits.add(uid);
+        const dot = document.getElementById('dot-' + uid);
+        if (dot) { dot.classList.remove('active'); dot.classList.add('done'); }
+        if (window.gaiMarkUnitRead) window.gaiMarkUnitRead(uid);
+        _updateProgress();
+      }
+    }
+  });
+});
+
+// Sidebar click jump
+_pcItems.forEach(li => {
+  li.addEventListener('click', () => {
+    const el = document.getElementById(li.dataset.target);
+    if (el) window.scrollTo({ top: el.offsetTop - 84, behavior: 'smooth' });
+  });
+});
+
+// Accordion
+document.querySelectorAll('.acc-header').forEach(h =>
+  h.addEventListener('click', () => h.closest('.acc-item').classList.toggle('open')));
+
+// Mobile nav
+const _tog = document.getElementById('nav-toggle');
+const _mob = document.getElementById('nav-mobile');
+if (_tog && _mob) _tog.addEventListener('click', () => _mob.classList.toggle('open'));
+
+
+// Scroll reveal animation
+const revealEls = document.querySelectorAll(
+  '.acc-item, .quiz-box, .callout, .case-study, .key-concepts, .compare-grid, .versus-wrap, .step-flow, .info-card, .stat-row'
+);
+const revObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('reveal', 'visible');
+      revObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.08 });
+revealEls.forEach(el => {
+  el.classList.add('reveal');
+  revObs.observe(el);
+});
+
+</script>
+</body>
+</html>

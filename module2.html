@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>模块二：学术诚信 — 智识·AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+.spectrum{display:flex;border-radius:12px;overflow:hidden;border:1px solid var(--paper3);margin:24px 0}
+.sp-item{flex:1;padding:20px 16px;text-align:center}
+.sp-label{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.sp-title{font-size:13px;font-weight:500;margin-bottom:6px;line-height:1.3}
+.sp-desc{font-size:11px;color:var(--ink3);line-height:1.5}
+.sp-div{width:1px;background:var(--paper3);flex-shrink:0}
+.task-table{width:100%;border-collapse:collapse;border-radius:12px;overflow:hidden;border:1px solid var(--paper3);background:var(--paper);margin:20px 0}
+.task-table th{background:var(--paper2);padding:11px 14px;font-size:12px;font-weight:500;color:var(--ink3);text-align:left;border-bottom:1px solid var(--paper3)}
+.task-table td{padding:11px 14px;font-size:13px;color:var(--ink2);border-bottom:1px solid var(--paper2);line-height:1.5;vertical-align:top}
+.task-table tr:last-child td{border-bottom:none}
+.task-table tr:hover td{background:var(--paper2)}
+.td-ok{color:var(--teal);font-weight:500}
+.td-warn{color:var(--amber);font-weight:500}
+.td-no{color:var(--red);font-weight:500}
+.sc-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.sc-card{background:var(--paper2);border:1px solid var(--paper3);border-radius:12px;padding:18px}
+.sc-title{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:8px}
+.sc-body{font-size:13px;color:var(--ink2);line-height:1.65;margin-bottom:10px}
+.sc-verdict{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:500;padding:3px 10px;border-radius:20px;margin-bottom:8px}
+.sc-advice{font-size:12px;color:var(--ink3);line-height:1.6;border-top:1px solid var(--paper3);padding-top:9px;margin-top:4px}
+@media(max-width:900px){
+  .spectrum{flex-direction:column}
+  .sp-div{width:auto;height:1px}
+  .sc-grid{grid-template-columns:1fr}
+  .task-table{font-size:12px}
+  .task-table td,.task-table th{padding:9px 10px}
+}
+
+@media (prefers-color-scheme: dark) {
+  .acc-item{background:var(--paper2);border-color:var(--paper3);}
+  .acc-item.open{background:var(--paper2) !important;border-color:var(--teal3);}
+  .acc-header:hover{background:var(--paper3);}
+  .quiz-box,.example-box,.case-study,.progress-card{background:var(--paper2);border-color:var(--paper3);}
+  .quiz-opt{background:var(--paper2);border-color:var(--paper3);}
+  .resource-group{background:var(--paper2);}
+  .rg-item{background:var(--paper2);}
+  .rg-item:hover{background:var(--paper3);}
+  .task-table{background:var(--paper2);}
+  .task-table th{background:var(--paper3);}
+  .task-table td{border-color:var(--paper3);}
+  .task-table tr:hover td{background:var(--paper3);}
+  .sc-card{background:var(--paper2);border-color:var(--paper3);}
+  .spectrum{border-color:var(--paper3);}
+}
+@media (max-width:900px) {
+  .nav{padding:0 20px;}
+  .nav-links{display:none;}
+  .nav-toggle{display:flex;}
+  .page-hero{grid-template-columns:1fr;padding:28px 20px 20px;gap:20px;}
+  .page-title{font-size:26px;}
+  .progress-card{position:static;}
+  .pc-list{display:grid;grid-template-columns:1fr 1fr;gap:4px;}
+  .content-section{padding:0 20px 48px;}
+  .unit-title{font-size:20px;}
+  .key-concepts{grid-template-columns:1fr;}
+  .compare-grid{grid-template-columns:1fr;}
+  .resources-section{padding:36px 20px;}
+  .resources-grid{grid-template-columns:1fr;}
+  .nav-actions{padding:16px 20px;flex-direction:column;gap:10px;}
+  .nav-actions .btn{width:100%;justify-content:center;}
+  footer{padding:28px 20px;}
+  .sc-grid{grid-template-columns:1fr;}
+  .spectrum{flex-direction:column;}
+  .sp-div{width:auto;height:1px;}
+  .task-table{font-size:12px;}
+  .task-table td,.task-table th{padding:8px 10px;}
+}
+@media (max-width:600px) {
+  .page-title{font-size:22px;}
+  .pc-list{grid-template-columns:1fr;}
+  .quiz-box{padding:18px;}
+  .callout{padding:14px 16px;}
+  .acc-header{padding:12px 14px;}
+  .unit{margin-bottom:48px;padding-bottom:48px;}
+}
+
+/* ── Enhanced unit visual design ── */
+.unit {
+  position: relative;
+}
+.unit::before {
+  content: attr(data-icon);
+  position: absolute;
+  top: 0; right: 0;
+  font-size: 64px;
+  opacity: .06;
+  line-height: 1;
+  pointer-events: none;
+}
+.unit-num-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--teal4); border: 1px solid var(--teal3);
+  color: var(--teal); font-size: 11px; font-weight: 700;
+  padding: 4px 12px; border-radius: 20px; margin-bottom: 10px;
+  letter-spacing: .06em; text-transform: uppercase;
+}
+/* Section dividers between units */
+.unit + .unit {
+  padding-top: 16px;
+}
+/* Highlight important numbers inline */
+.num-highlight {
+  font-family: var(--serif); font-size: 1.2em; font-weight: 700; color: var(--teal);
+}
+/* Comparison table styles */
+.task-table {
+  width: 100%; border-collapse: collapse; border-radius: 12px;
+  overflow: hidden; border: 1px solid var(--paper3); margin: 20px 0;
+}
+.task-table th {
+  background: var(--paper2); padding: 11px 14px; font-size: 12px;
+  font-weight: 600; color: var(--ink3); text-align: left;
+  border-bottom: 1px solid var(--paper3);
+}
+.task-table td {
+  padding: 11px 14px; font-size: 13px; color: var(--ink2);
+  border-bottom: 1px solid var(--paper2); line-height: 1.55; vertical-align: top;
+}
+.task-table tr:last-child td { border-bottom: none; }
+.task-table tr:hover td { background: var(--teal4); }
+.td-ok  { color: var(--teal);  font-weight: 600; }
+.td-warn{ color: var(--amber); font-weight: 600; }
+.td-no  { color: var(--red);   font-weight: 600; }
+/* Scenario card grid */
+.sc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 20px 0; }
+.sc-card {
+  background: var(--paper2); border: 1px solid var(--paper3);
+  border-radius: var(--radius); padding: 18px; transition: .2s;
+}
+.sc-card:hover { border-color: var(--teal3); background: var(--teal4); }
+.sc-title { font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 8px; }
+.sc-body { font-size: 13px; color: var(--ink2); line-height: 1.7; margin-bottom: 10px; }
+.sc-verdict {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11px; font-weight: 600; padding: 4px 11px; border-radius: 20px; margin-bottom: 8px;
+}
+.sc-advice { font-size: 12px; color: var(--ink3); line-height: 1.6; border-top: 1px solid var(--paper3); padding-top: 9px; margin-top: 4px; }
+/* Spectrum bar */
+.spectrum { display: flex; border-radius: 12px; overflow: hidden; border: 1px solid var(--paper3); margin: 22px 0; }
+.sp-item { flex: 1; padding: 20px 16px; text-align: center; }
+.sp-label { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
+.sp-title { font-size: 13px; font-weight: 600; margin-bottom: 6px; line-height: 1.3; }
+.sp-desc { font-size: 11px; color: var(--ink3); line-height: 1.55; }
+.sp-div { width: 1px; background: var(--paper3); flex-shrink: 0; }
+@media(max-width:900px){
+  .sc-grid { grid-template-columns: 1fr; }
+  .spectrum { flex-direction: column; }
+  .sp-div { width: auto; height: 1px; }
+  .task-table { font-size: 12px; }
+  .task-table td, .task-table th { padding: 8px 10px; }
+}
+
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a href="index.html" class="nav-brand"><div class="nav-brand-icon">智</div><span class="nav-brand-name">智识·AI</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html">首页</a></li><li><a href="module1.html">模块一</a></li>
+    <li><a href="module2.html" class="active">模块二</a></li><li><a href="module3.html">模块三</a></li>
+    <li><a href="module4.html">模块四</a></li><li><a href="module5.html">模块五</a></li>
+    <li><a href="module6.html">模块六</a></li><li><a href="ethics.html">伦理演练</a></li>
+    <li><a href="resources.html">拓展资源</a></li>
+    <li><a href="module3.html" class="nav-cta">下一模块 →</a></li>
+  </ul>
+  <button class="nav-toggle" id="nav-toggle"><span></span><span></span><span></span></button>
+</nav>
+<nav class="nav-mobile" id="nav-mobile">
+  <a href="index.html">首页</a><a href="module1.html">模块一</a>
+  <a href="module2.html" class="active">模块二</a><a href="module3.html">模块三</a>
+  <a href="module4.html">模块四</a><a href="module5.html">模块五</a>
+  <a href="module6.html">模块六</a><a href="ethics.html">伦理演练</a>
+  <a href="resources.html">拓展资源</a>
+  <a href="dashboard.html">仪表盘</a>
+</nav>
+
+<div class="module-hero-banner" data-num="02"
+  style="--hero-tint:#1a4e8a">
+<style>
+@media(prefers-color-scheme:dark){
+  .module-hero-banner{--hero-tint:#5b8fd4}
+  #read-progress{background:linear-gradient(90deg,#5b8fd4,#5b8fd4cc)}
+}
+</style>
+<div id="read-progress"></div>
+<div class="mhb-inner">
+  <div>
+    <div class="mhb-tag" style="color:#1a4e8a;background:color-mix(in srgb,#1a4e8a 10%,var(--paper))">📐 模块二 · 学术诚信</div>
+    <h1 class="mhb-title">边界在哪里？<br>AI辅助学习的伦理</h1>
+    <p class="mhb-sub">「使用AI」本身并非问题——问题在于如何使用、在什么情况下使用，以及是否诚实地声明。本模块帮你建立清晰的判断框架，守住学术诚信的底线。</p>
+    <div class="mhb-chips"><span class="mhb-chip">⏱ 约120分钟</span><span class="mhb-chip">📚 5个单元</span><span class="mhb-chip">🎯 基础级</span></div>
+    <a href="module3.html" class="mhb-next" style="background:#1a4e8a;margin-top:20px">下一模块：提示词工程 →</a>
+  </div>
+  <div>
+    <div class="progress-card">
+      <div class="pc-module-progress">
+        <div style="font-size:12px;font-weight:600;color:var(--ink3);margin-bottom:6px">本模块进度</div>
+        <div class="pc-progress-bar-wrap">
+          <div class="pc-progress-bar-fill" id="overall-prog" style="width:0%"></div>
+        </div>
+        <div class="pc-progress-label">
+          <span id="prog-text">0 / 5 单元完成</span>
+          <span id="prog-pct">0%</span>
+        </div>
+      </div>
+      <div class="pc-title">单元导航（点击跳转）</div>
+      <ul class="pc-list">
+        <li data-target="u1" class="current">2.1 为何AI时代更需要诚信</li>
+        <li data-target="u2" >2.2 使用光谱：从合理到越界</li>
+        <li data-target="u3" >2.3 不同任务的适切原则</li>
+        <li data-target="u4" >2.4 如何正确声明AI使用</li>
+        <li data-target="u5" >2.5 情境判断练习</li>
+      </ul>
+      <div class="pc-unit-dots">
+      <div class="pc-unit-dot" id="dot-u1" title="2.1 为何AI时代更需要诚信">1</div>
+      <div class="pc-unit-dot" id="dot-u2" title="2.2 使用光谱：从合理到越界">2</div>
+      <div class="pc-unit-dot" id="dot-u3" title="2.3 不同任务的适切原则">3</div>
+      <div class="pc-unit-dot" id="dot-u4" title="2.4 如何正确声明AI使用">4</div>
+      <div class="pc-unit-dot" id="dot-u5" title="2.5 情境判断练习">5</div>
+      </div>
+      <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--paper3)">
+        <a href="module3.html" class="btn btn-teal" style="width:100%;justify-content:center;display:flex;background:#1a4e8a">下一模块：提示词工程 →</a>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+
+
+</div>
+
+<div class="content-section">
+
+<!-- 2.1 -->
+<div class="unit" id="u1" data-icon="🎯">
+  <div class="unit-num-badge">单元 2.1</div>
+  <div class="unit-title">为何学术诚信在AI时代更重要，而不是更不重要</div>
+  <div class="unit-intro">很多学生认为「AI这么方便了，限制使用已没有意义」。这个想法忽略了一个核心问题：学术评量存在的目的是什么？展开下方各卡片深入了解。</div>
+  <div class="accordion">
+    <div class="acc-item open">
+      <div class="acc-header"><div class="acc-icon">🎯</div><div class="acc-label"><div class="acc-label-top">核心问题</div><div class="acc-label-title">学术评量的本质目的</div></div><div class="acc-arrow">▼</div></div>
+      <div class="acc-body"><div class="acc-body-inner">
+        <p>课堂评量——论文、作业、报告——不只是让老师评分的机制。它们的根本目的是：<strong>让你通过做的过程，建立能力。</strong>当你写一篇论文，真正重要的不是那份论文，而是你在搜集、分析、组织和论述过程中所培养的能力。</p>
+        <p>如果AI替代了这个过程，你得到了一份好的论文，但失去了发展能力的机会。这个损失是真实的、长期的，而且你自己往往不会立即察觉——直到你在职场上需要独立完成类似任务时。</p>
+        <p><strong>谁受害最大？</strong>当你用AI作弊，受害最大的不是老师，不是学校——而是你自己。你付出了学费和时间，却没有换到相应的能力发展。</p>
+      </div></div>
+    </div>
+    <div class="acc-item">
+      <div class="acc-header"><div class="acc-icon">⚠️</div><div class="acc-label"><div class="acc-label-top">新挑战</div><div class="acc-label-title">AI带来的三种新诚信难题</div></div><div class="acc-arrow">▼</div></div>
+      <div class="acc-body"><div class="acc-body-inner">
+        <p><strong>挑战一：「轻度使用」和「过度依赖」之间的界线模糊。</strong>AI很容易在不知不觉中从「工具」变成「替代品」——一开始只是让AI改改语法，然后变成让AI重写段落，然后变成让AI生成框架……这个滑坡非常自然，却很危险。</p>
+        <p><strong>挑战二：不同课程对AI的态度差异极大。</strong>有的课程完全禁止，有的完全开放，有的没有说明。这种不确定性让学生困惑，但困惑不是逃避判断的理由——主动询问老师始终是最负责任的做法。</p>
+        <p><strong>挑战三：AI让「看起来合格」变得太容易，让「真正学到」变得可以被跳过。</strong>当两件事脱钩，风险就产生了——因为你在学校的目的，不只是交出合格的作业。</p>
+      </div></div>
+    </div>
+    <div class="acc-item">
+      <div class="acc-header"><div class="acc-icon">🔑</div><div class="acc-label"><div class="acc-label-top">基本原则</div><div class="acc-label-title">政策不明确时应该怎么做？</div></div><div class="acc-arrow">▼</div></div>
+      <div class="acc-body"><div class="acc-body-inner">
+        <p>在任何AI使用政策不明确的情况下，最安全的做法是：<strong>主动询问并透明声明</strong>。询问老师的期望，而不是假设某种使用方式没问题。</p>
+        <p>一个简单的自我检验：如果你需要「确认老师知不知道」才能决定是否使用某种AI辅助方式，那通常是一个信号——你正在考虑的使用方式可能已经越界了。</p>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 2.2 -->
+<div class="unit" id="u2" data-icon="📊">
+  <div class="unit-num-badge">单元 2.2</div>
+  <div class="unit-title">使用光谱：从合理辅助到学术不端</div>
+  <div class="unit-intro">AI使用不是非黑即白的问题，而是一个光谱。理解你的行为在光谱的哪个位置，帮助你做出更清醒的选择。</div>
+
+  <div class="spectrum">
+    <div class="sp-item" style="background:var(--teal3)">
+      <div class="sp-label" style="color:var(--teal)">✅ 明确合理</div>
+      <div class="sp-title" style="color:var(--teal)">工具辅助型使用</div>
+      <div class="sp-desc">语法检查、格式整理、翻译初稿、概念解释、头脑风暴扩展——核心工作仍是你完成的，AI只是效率工具</div>
+    </div>
+    <div class="sp-div"></div>
+    <div class="sp-item" style="background:var(--amber3)">
+      <div class="sp-label" style="color:var(--amber)">⚠️ 需透明声明</div>
+      <div class="sp-title" style="color:var(--amber)">深度协作型使用</div>
+      <div class="sp-desc">AI协助构建框架、润色段落、提供论点——你深度参与修改，但AI贡献了重要结构，需主动声明</div>
+    </div>
+    <div class="sp-div"></div>
+    <div class="sp-item" style="background:var(--red3)">
+      <div class="sp-label" style="color:var(--red)">🚫 学术不端</div>
+      <div class="sp-title" style="color:var(--red)">替代型使用</div>
+      <div class="sp-desc">AI生成核心内容，你只做微调或直接提交——你的「作品」实质上是AI的作品，违反学术诚信</div>
+    </div>
+  </div>
+
+  <div class="accordion">
+    <div class="acc-item open">
+      <div class="acc-header"><div class="acc-icon">🤔</div><div class="acc-label"><div class="acc-label-top">判断工具</div><div class="acc-label-title">三个问题帮你判断自己在光谱哪个位置</div></div><div class="acc-arrow">▼</div></div>
+      <div class="acc-body"><div class="acc-body-inner">
+        <p><strong>问题一：如果去掉AI的那部分，我还能独立完成吗？</strong>如果答案是「不能」，那AI替代了你应该发展的核心能力，风险很高。</p>
+        <p><strong>问题二：这份作业评估的是哪种能力？</strong>如果评估的正是AI正在替你做的能力，那就越界了。一篇评估你「论证分析能力」的论文，不应该让AI负责论点构建。</p>
+        <p><strong>问题三：如果老师看到我使用AI的全程记录，我会感到坦然吗？</strong>如果你预测老师看到后会有问题，那很可能确实有问题。「坦然测试」是简单有效的自我检验工具。</p>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 2.3 -->
+<div class="unit" id="u3" data-icon="📋">
+  <div class="unit-num-badge">单元 2.3</div>
+  <div class="unit-title">不同任务类型的适切原则</div>
+  <div class="unit-intro">不同的学术任务，对AI使用的适切边界有很大差异。以下是一个跨学科的参考框架——最终标准取决于你的课程要求，有疑问就主动问老师。</div>
+
+  <div class="accordion">
+    <div class="acc-item open">
+      <div class="acc-header"><div class="acc-icon">📋</div><div class="acc-label"><div class="acc-label-top">完整参考表</div><div class="acc-label-title">八类常见学术任务的AI使用建议</div></div><div class="acc-arrow">▼</div></div>
+      <div class="acc-body"><div class="acc-body-inner">
+        <table class="task-table">
+          <thead><tr><th>任务类型</th><th>评估的核心能力</th><th>建议</th><th>具体边界</th></tr></thead>
+          <tbody>
+            <tr><td><strong>反思日志／个人回应</strong></td><td>个人思考与真实体验的表达</td><td class="td-no">🚫 不建议</td><td>价值在于真实性，AI生成的「反思」是虚假的，失去了这类写作的全部意义</td></tr>
+            <tr><td><strong>论证分析论文</strong></td><td>批判性推理与论证能力</td><td class="td-warn">⚠️ 限制使用</td><td>可用AI润色语言，不可让AI构建论点或生成分析——那正是你需要练习的能力</td></tr>
+            <tr><td><strong>文献综述</strong></td><td>信息搜集、评估与整合</td><td class="td-warn">⚠️ 谨慎使用</td><td>AI可协助格式，但文献必须你自己找并阅读；不可依赖AI「列出」文献（幻觉风险极高）</td></tr>
+            <tr><td><strong>创意写作</strong></td><td>个人创造力与艺术表达</td><td class="td-warn">⚠️ 慎重判断</td><td>若课程评估的是你的创造力，AI生成的创意不是你的创意；若AI只是灵感工具，需说明</td></tr>
+            <tr><td><strong>数据分析报告</strong></td><td>分析方法理解与诠释能力</td><td class="td-ok">✓ 可工具性使用</td><td>AI可协助说明步骤，但诠释和结论须是你的理解，不可直接采用AI的诠释</td></tr>
+            <tr><td><strong>编程作业</strong></td><td>编程逻辑与问题解决</td><td class="td-warn">⚠️ 依课程规定</td><td>AI生成的代码若直接提交，你没有理解它——这是问题所在；需声明并确保你理解每一行</td></tr>
+            <tr><td><strong>语言润色（非母语）</strong></td><td>通常非语言能力</td><td class="td-ok">✓ 通常可接受</td><td>多数课程允许非母语学生使用AI改善语言表达，但需确认课程规定，内容必须是你的</td></tr>
+            <tr><td><strong>考试（线上或现场）</strong></td><td>个人即时知识与独立应用</td><td class="td-no">🚫 禁止使用</td><td>除非考试明确允许，任何形式的AI使用均构成学术不端，后果严重</td></tr>
+          </tbody>
+        </table>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 2.4 -->
+<div class="unit" id="u4" data-icon="📝">
+  <div class="unit-num-badge">单元 2.4</div>
+  <div class="unit-title">如何正确声明AI使用</div>
+  <div class="unit-intro">透明声明AI使用不是在「认罪」，而是展示你对工具使用的诚信与反思能力。以下提供具体的声明范本，展开查看不同情境的写法。</div>
+
+  <div class="callout callout-teal">
+    <div class="callout-title">✅ 一份好的AI声明的三个要素</div>
+    <p><strong>（1）使用了哪个AI工具</strong>（名称与版本，如「ChatGPT-4o」「Claude 3.5」）；<strong>（2）具体用于什么</strong>（不要用「辅助写作」这样模糊的说法）；<strong>（3）你自己完成了哪些部分</strong>（让读者理解哪些是你的原创贡献）。</p>
+  </div>
+
+  <div class="accordion">
+    <div class="acc-item open">
+      <div class="acc-header"><div class="acc-icon">📝</div><div class="acc-label"><div class="acc-label-top">范本一</div><div class="acc-label-title">最小度使用：语言润色</div></div><div class="acc-arrow">▼</div></div>
+      <div class="acc-body"><div class="acc-body-inner">
+        <div class="example-box">
+          <div class="example-box-head">声明示例</div>
+          <div class="example-box-body">「本文使用AI工具（ChatGPT-4o）进行英文文法和表达的润色，所有论点、分析与结论均为作者自行完成。」</div>
+        </div>
+        <p>适用场景：你用AI改善了语言表达，但内容、论点、分析和结论完全由你独立完成。这是最简单的声明形式，通常一句话即可。</p>
+      </div></div>
+    </div>
+    <div class="acc-item">
+      <div class="acc-header"><div class="acc-icon">📝</div><div class="acc-label"><div class="acc-label-top">范本二</div><div class="acc-label-title">框架协助：结构讨论</div></div><div class="acc-arrow">▼</div></div>
+      <div class="acc-body"><div class="acc-body-inner">
+        <div class="example-box">
+          <div class="example-box-head">声明示例</div>
+          <div class="example-box-body">「本文写作过程中，作者使用Claude（Anthropic）进行初步文献关键字的建议及文章大纲的结构确认（第一稿）。所有文献搜集、阅读、论点发展及最终论述均由作者独立完成。AI建议的大纲在与指导教师讨论后，已进行实质性修改。」</div>
+        </div>
+        <p>适用场景：AI参与了结构讨论，但你对最终框架做了实质性修改，且所有内容由你独立完成。需要说明AI的参与范围，并强调你的主导性。</p>
+      </div></div>
+    </div>
+    <div class="acc-item">
+      <div class="acc-header"><div class="acc-icon">📝</div><div class="acc-label"><div class="acc-label-top">范本三</div><div class="acc-label-title">编程辅助：代码调试</div></div><div class="acc-arrow">▼</div></div>
+      <div class="acc-body"><div class="acc-body-inner">
+        <div class="example-box">
+          <div class="example-box-head">声明示例</div>
+          <div class="example-box-body">「本作业的程序代码撰写过程中，作者使用GitHub Copilot辅助了数据可视化函数的生成（第45-78行）。作者已逐行阅读、理解并修改了AI生成的代码，确保理解其逻辑。其余代码均由作者独立撰写。」</div>
+        </div>
+        <p>适用场景：AI生成了部分代码，但你已理解并验证了每一行。声明需具体到哪些行，并明确你已理解其逻辑，而不是直接提交未经理解的代码。</p>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 2.5 -->
+<div class="unit" id="u5" data-icon="🧩">
+  <div class="unit-num-badge">单元 2.5</div>
+  <div class="unit-title">情境判断练习：你会怎么做？</div>
+  <div class="unit-intro">学术诚信的判断往往出现在模糊的现实情境中。以下四个情境练习，帮助你将前面学到的原则应用到真实决策中。</div>
+
+  <div class="sc-grid">
+    <div class="sc-card">
+      <div class="sc-title">📋 情境A：小组报告的AI辅助</div>
+      <div class="sc-body">你的小组需要完成一份市场分析报告。组长建议「先让AI生成一个框架和基本数据，我们再修改补充」。最终报告有约40%是基于AI生成的内容，小组对其进行了修改。课程没有明确提到AI的规定。</div>
+      <div class="sc-verdict" style="background:var(--amber3);color:var(--amber)">⚠️ 需要谨慎处理</div>
+      <div class="sc-advice"><strong>建议做法：</strong>在报告附录中声明AI使用情况，说明哪些部分使用了AI辅助及修改程度。如课程规定不明确，提交前询问老师是否可接受。主动透明永远是最安全的选择。</div>
+    </div>
+    <div class="sc-card">
+      <div class="sc-title">✏️ 情境B：课后作业的语法检查</div>
+      <div class="sc-body">你用英文写了一篇300字的课后阅读回应，内容完全是你自己的想法和分析。提交前你把文字贴入AI，请它检查语法错误和表达是否清晰。AI改了几个句子的结构。</div>
+      <div class="sc-verdict" style="background:var(--teal3);color:var(--teal)">✅ 通常可接受</div>
+      <div class="sc-advice"><strong>建议做法：</strong>这种使用类似于使用Grammarly——主要是语言表达的协助，核心内容完全是你的。若课程明确允许，无需额外声明；若不确定，可在作业末尾简短说明。</div>
+    </div>
+    <div class="sc-card">
+      <div class="sc-title">💬 情境C：论文论点的逻辑检验</div>
+      <div class="sc-body">你在写一篇哲学论文，对自己的论点是否成立有些不确定。你把核心论点告诉AI，问它「这个论证逻辑上有没有问题」。AI指出了一个逻辑漏洞，你据此修改了论文的关键段落。</div>
+      <div class="sc-verdict" style="background:var(--teal3);color:var(--teal)">✅ 合理使用（需意识到）</div>
+      <div class="sc-advice"><strong>建议做法：</strong>这类似于和同学讨论论点——AI作为思维伙伴帮你发现问题。关键是你理解了为什么是漏洞，并自主修改了论文。可以简短说明，视课程要求而定。</div>
+    </div>
+    <div class="sc-card">
+      <div class="sc-title">📓 情境D：个人反思作业的「优化」</div>
+      <div class="sc-body">期末需要提交一份500字的「学习历程反思」，描述你这学期的成长与困难。你觉得自己不擅长写这类文字，于是告诉AI你的情况，让它帮你「把想法写得更有深度」。</div>
+      <div class="sc-verdict" style="background:var(--red3);color:var(--red)">🚫 越界</div>
+      <div class="sc-advice"><strong>原因：</strong>个人反思评估的正是你表达自己真实体验的能力。让AI「让你的想法更有深度」，意味着AI改变了你的思想表达——这不再是你的反思，而是AI版本的你的反思。价值在于真实性，AI介入破坏了它的根本意义。</div>
+    </div>
+  </div>
+
+  <div class="quiz-box">
+    <h3>🧠 模块二综合测验</h3>
+    <div class="quiz-q">一位同学说：「反正老师批改几十份作业，根本不会发现我用了AI，我只要改改语气就好了。」这个想法的最大问题是什么？</div>
+    <div class="quiz-opts">
+      <button class="quiz-opt" onclick="checkQ('qm2',this,false,'虽然AI检测技术在进步，但「被发现的风险」不是不做某件事最根本的理由。即使永远不会被发现，问题依然存在。')">AI检测技术越来越强，迟早会被发现</button>
+      <button class="quiz-opt" onclick="checkQ('qm2',this,false,'后果确实严重，但这个理由是工具性的——「因为代价高所以不要做」。真正的问题在于行为本身，而非后果的大小。')">如果被发现后果很严重，包括退学或取消学位</button>
+      <button class="quiz-opt" onclick="checkQ('qm2',this,true,'正确。这个想法把「被发现」当作唯一判断标准，完全忽略了学术诚信的核心：对自己诚实，以及学习过程的真实价值。即使永远不被发现，损失的能力发展和诚信都是真实且长期的。')">这个想法把「被发现」当作唯一标准，忽略了诚信本身的意义和能力发展的损失</button>
+      <button class="quiz-opt" onclick="checkQ('qm2',this,false,'虽然其他同学确实处于不公平竞争，但这是后果，不是最核心的问题。核心问题是当事人自己的诚信与成长。')">这对其他认真写作业的同学不公平</button>
+    </div>
+    <div class="feedback" id="fb-qm2"></div>
+  </div>
+</div>
+
+</div><!-- /content-section -->
+
+
+
+<div class="module-complete-banner">
+  <h3>学术诚信模块完成</h3>
+  <p>你现在能清楚地判断AI使用的边界，知道何时声明、如何声明，在面对模糊情境时有了判断框架。</p>
+  <a href="module3.html" style="display:inline-flex;align-items:center;gap:8px;background:var(--teal);color:#fff;padding:11px 24px;border-radius:10px;text-decoration:none;font-size:14px;font-weight:500;box-shadow:0 3px 12px rgba(13,110,90,.3)">继续：提示词工程 →</a>
+</div>
+<div class="inline-cta">
+  <div class="inline-cta-text">
+    <h4>知道了边界，如何更高效地与AI沟通？</h4>
+    <p>在守住学术诚信底线的前提下，学习提示词工程，让每次AI交互都更有价值。</p>
+  </div>
+  <a href="module3.html">进入模块三：提示词工程 →</a>
+</div>
+<div class="module-nav-footer">
+  <div class="mnf-inner">
+    <a href="module1.html" class="mnf-card">
+        <div class="mnf-card-icon">🧠</div>
+        <div><div class="mnf-card-dir">← 上一模块</div><div class="mnf-card-name">模块一：认知基础</div></div>
+      </a>
+    <a href="module3.html" class="mnf-card next is-teal">
+        <div><div class="mnf-card-dir">下一步 →</div><div class="mnf-card-name">模块三：提示词工程</div></div>
+        <div class="mnf-card-icon">🎯</div>
+      </a>
+  </div>
+</div>
+<section class="resources-section">
+  <div class="resources-inner">
+    <div class="resources-label">延伸学习</div>
+    <div class="resources-title">模块二拓展资源</div>
+    <div class="resources-sub">深入了解学术诚信、AI使用政策，以及各大机构的立场与指引。</div>
+    <div class="resources-grid">
+      <div class="resource-group">
+        <div class="rg-head"><div class="rg-head-tag" style="color:var(--teal)">📖 政策与规范</div><div class="rg-head-title">机构立场与指引</div></div>
+        <ul class="rg-items">
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--teal3)">📄</div><a href="https://www.ox.ac.uk/students/academic/guidance/skills/ai" target="_blank"><div class="rg-item-title">牛津大学 AI学术使用指引</div><div class="rg-item-meta">University of Oxford · 英文 · 官方规范</div></a></li>
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--blue3)">📄</div><a href="https://educationaltechnologyjournal.springeropen.com/articles/10.1186/s41239-023-00392-8" target="_blank"><div class="rg-item-title">ChatGPT与学术诚信：教育者的挑战</div><div class="rg-item-meta">Educational Technology · 英文 · 学术综述</div></a></li>
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--amber3)">📄</div><a href="https://www.apa.org/monitor/2023/06/chatgpt-student-cheating" target="_blank"><div class="rg-item-title">APA：学生使用ChatGPT的心理与伦理视角</div><div class="rg-item-meta">American Psychological Association · 英文</div></a></li>
+        </ul>
+      </div>
+      <div class="resource-group">
+        <div class="rg-head"><div class="rg-head-tag" style="color:var(--blue)">🎬 延伸思考</div><div class="rg-head-title">视频与访谈</div></div>
+        <ul class="rg-items">
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--red3)">▶</div><a href="https://www.youtube.com/watch?v=XN6oRrMKr3A" target="_blank"><div class="rg-item-title">Is Using AI Cheating? (TED-Ed)</div><div class="rg-item-meta">TED-Ed · YouTube · 约10分钟</div></a></li>
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--red3)">▶</div><a href="https://www.youtube.com/watch?v=hJP5GqnTrNo" target="_blank"><div class="rg-item-title">The Future of Academic Integrity in the Age of AI</div><div class="rg-item-meta">Harvard DCE · YouTube · 约45分钟</div></a></li>
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--red3)">▶</div><a href="https://www.youtube.com/watch?v=4KH_4_7Yp0A" target="_blank"><div class="rg-item-title">How Teachers Are Fighting AI Plagiarism</div><div class="rg-item-meta">CNBC · YouTube · 约15分钟</div></a></li>
+        </ul>
+      </div>
+      <div class="resource-group">
+        <div class="rg-head"><div class="rg-head-tag" style="color:var(--amber)">🛠️ 实用工具</div><div class="rg-head-title">声明与检测工具</div></div>
+        <ul class="rg-items">
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--amber3)">🔧</div><a href="https://www.turnitin.com/solutions/ai-writing" target="_blank"><div class="rg-item-title">Turnitin AI写作检测</div><div class="rg-item-meta">Turnitin · 了解检测机制，帮助你理解风险</div></a></li>
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--teal3)">🔧</div><a href="https://site.d2l.com/higher-education/academic-integrity" target="_blank"><div class="rg-item-title">D2L Academic Integrity资源中心</div><div class="rg-item-meta">D2L · 学术诚信政策设计参考</div></a></li>
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--blue3)">🔧</div><a href="https://www.ithenticate.com/" target="_blank"><div class="rg-item-title">iThenticate 学术原创检测</div><div class="rg-item-meta">Clarivate · 研究生和研究人员常用</div></a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer><div class="footer-inner">
+  <div><div class="footer-brand">智识·AI</div><div class="footer-note">大学生生成式AI素养学习平台</div></div>
+  <div class="footer-links"><a href="index.html">首页</a><a href="module3.html">下一模块</a><a href="resources.html">拓展资源</a><a href="ethics.html">伦理演练</a></div>
+</div></footer>
+
+<script>
+function checkQ(id,btn,ok,msg){
+  document.querySelectorAll('[onclick*="\''+id+'\'"]').forEach(b=>{b.classList.add('disabled');b.onclick=null;});
+  btn.classList.add(ok?'correct':'wrong');
+  const f=document.getElementById('fb-'+id);
+  f.textContent=(ok?'✓ ':'✗ ')+msg; f.className='feedback '+(ok?'feedback-correct':'feedback-wrong')+' show';
+  if(ok && window.gaiMarkQuizPassed) window.gaiMarkQuizPassed(id);
+}
+document.getElementById('nav-toggle').addEventListener('click',()=>document.getElementById('nav-mobile').classList.toggle('open'));
+document.querySelectorAll('.pc-list li[data-target]').forEach(li=>{
+  li.addEventListener('click',()=>{const el=document.getElementById(li.dataset.target);if(el)window.scrollTo({top:el.offsetTop-84,behavior:'smooth'});});
+});
+const pcItems=document.querySelectorAll('.pc-list li[data-target]');
+window.addEventListener('scroll',()=>{
+  let cur=0;
+  pcItems.forEach((li,i)=>{const el=document.getElementById(li.dataset.target);if(el&&window.scrollY>el.offsetTop-200)cur=i;});
+  pcItems.forEach((li,i)=>li.classList.toggle('current',i===cur));
+});
+document.querySelectorAll('.acc-header').forEach(h=>h.addEventListener('click',()=>h.closest('.acc-item').classList.toggle('open')));
+</script>
+<script>
+  /* 生产环境：把下方地址改为你的服务器域名，例如 'https://yourdomain.com' */
+  window.GAI_API_BASE = window.location.origin;
+</script>
+<script src="app.js">
+// Reading progress bar
+window.addEventListener('scroll', () => {
+  const doc = document.documentElement;
+  const scrolled = doc.scrollTop / (doc.scrollHeight - doc.clientHeight);
+  const bar = document.getElementById('read-progress');
+  if (bar) bar.style.width = Math.round(scrolled * 100) + '%';
+});
+
+// Unit dot + sidebar sync with completion tracking
+const _unitIds = ['u1', 'u2', 'u3', 'u4', 'u5'];
+const _totalUnits = 5;
+let _completedUnits = new Set();
+
+function _updateProgress() {
+  const pct = Math.round(_completedUnits.size / _totalUnits * 100);
+  const bar = document.getElementById('overall-prog');
+  const txt = document.getElementById('prog-text');
+  const pctEl = document.getElementById('prog-pct');
+  if (bar) bar.style.width = pct + '%';
+  if (txt) txt.textContent = _completedUnits.size + ' / ' + _totalUnits + ' 单元完成';
+  if (pctEl) pctEl.textContent = pct + '%';
+}
+
+// Hook into gaiMarkUnitComplete to update dots
+const _origMark = window.gaiMarkQuizPassed;
+window.gaiMarkQuizPassed = function(id) {
+  _completedUnits.add(id);
+  const dot = document.getElementById('dot-' + id);
+  if (dot) dot.classList.add('active');
+  _updateProgress();
+  if (_origMark) _origMark(id);
+};
+
+// Observe units for scroll completion
+const _pcItems = document.querySelectorAll('.pc-list li[data-target]');
+window.addEventListener('scroll', () => {
+  let cur = 0;
+  _pcItems.forEach((li, i) => {
+    const el = document.getElementById(li.dataset.target);
+    if (el && window.scrollY > el.offsetTop - 200) cur = i;
+  });
+  _pcItems.forEach((li, i) => li.classList.toggle('current', i === cur));
+
+  // Mark unit as read when scrolled past
+  _pcItems.forEach((li) => {
+    const el = document.getElementById(li.dataset.target);
+    if (el && window.scrollY > el.offsetTop + el.offsetHeight * 0.6) {
+      const uid = li.dataset.target;
+      if (!_completedUnits.has(uid)) {
+        _completedUnits.add(uid);
+        const dot = document.getElementById('dot-' + uid);
+        if (dot) { dot.classList.remove('active'); dot.classList.add('done'); }
+        if (window.gaiMarkUnitRead) window.gaiMarkUnitRead(uid);
+        _updateProgress();
+      }
+    }
+  });
+});
+
+// Sidebar click jump
+_pcItems.forEach(li => {
+  li.addEventListener('click', () => {
+    const el = document.getElementById(li.dataset.target);
+    if (el) window.scrollTo({ top: el.offsetTop - 84, behavior: 'smooth' });
+  });
+});
+
+// Accordion
+document.querySelectorAll('.acc-header').forEach(h =>
+  h.addEventListener('click', () => h.closest('.acc-item').classList.toggle('open')));
+
+// Mobile nav
+const _tog = document.getElementById('nav-toggle');
+const _mob = document.getElementById('nav-mobile');
+if (_tog && _mob) _tog.addEventListener('click', () => _mob.classList.toggle('open'));
+
+
+// Scroll reveal animation
+const revealEls = document.querySelectorAll(
+  '.acc-item, .quiz-box, .callout, .case-study, .key-concepts, .compare-grid, .versus-wrap, .step-flow, .info-card, .stat-row'
+);
+const revObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('reveal', 'visible');
+      revObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.08 });
+revealEls.forEach(el => {
+  el.classList.add('reveal');
+  revObs.observe(el);
+});
+
+</script>
+</body></html>

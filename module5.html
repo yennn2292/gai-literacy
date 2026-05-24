@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>模块五：伦理与责任 — 智识·AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+.issue-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:28px 0}
+.issue-card{background:#fff;border:1px solid var(--paper3);border-radius:12px;padding:22px;transition:.2s}
+.issue-card:hover{box-shadow:0 6px 24px rgba(0,0,0,.07);transform:translateY(-2px)}
+.issue-icon{font-size:28px;margin-bottom:12px}
+.issue-title{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:8px}
+.issue-desc{font-size:12px;color:var(--ink3);line-height:1.65}
+
+.dilemma{background:#fff;border:1px solid var(--paper3);border-radius:16px;overflow:hidden;margin:28px 0}
+.dilemma-head{background:var(--ink);padding:20px 28px}
+.dilemma-label{font-size:11px;color:rgba(255,255,255,.6);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.dilemma-title{font-size:18px;font-weight:700;color:#fff;line-height:1.35}
+.dilemma-body{padding:28px}
+.dilemma-scenario{font-size:15px;color:var(--ink2);line-height:1.85;margin-bottom:24px;padding:20px;background:var(--paper);border-radius:10px}
+.dilemma-question{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:16px}
+.dilemma-opts{display:flex;flex-direction:column;gap:10px}
+.d-opt{padding:14px 18px;border-radius:10px;border:1.5px solid var(--paper3);font-size:13px;cursor:pointer;transition:.15s;background:#fff;text-align:left;color:var(--ink2);font-family:var(--sans);line-height:1.5}
+.d-opt:hover{border-color:var(--teal2);background:var(--teal3);color:var(--teal)}
+.d-result{display:none;margin-top:20px;border-radius:12px;padding:20px 24px}
+.d-result.show{display:block}
+.d-result h4{font-size:14px;font-weight:600;margin-bottom:8px}
+.d-result p{font-size:13px;line-height:1.7;margin-bottom:8px}
+.d-result p:last-child{margin-bottom:0}
+.d-result-good{background:var(--teal3);color:var(--teal)}
+.d-result-ok{background:var(--amber3);color:var(--amber)}
+.d-result-bad{background:var(--red3);color:var(--red)}
+
+.principle-list{list-style:none;margin:24px 0}
+.principle-list li{display:flex;gap:16px;padding:16px 0;border-bottom:1px solid var(--paper2);align-items:flex-start}
+.principle-list li:last-child{border-bottom:none}
+.pl-num{width:32px;height:32px;border-radius:50%;background:var(--teal);color:#fff;font-family:var(--serif);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.pl-content h4{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:4px}
+.pl-content p{font-size:13px;color:var(--ink3);line-height:1.6}
+
+@media (prefers-color-scheme: dark) {
+  .acc-item{background:var(--paper2);border-color:var(--paper3);}
+  .acc-item.open{background:var(--paper2) !important;border-color:var(--teal3);}
+  .acc-header:hover{background:var(--paper3);}
+  .quiz-box,.example-box,.case-study,.progress-card{background:var(--paper2);border-color:var(--paper3);}
+  .quiz-opt{background:var(--paper2);border-color:var(--paper3);}
+  .resource-group,.rg-item{background:var(--paper2);}
+  .rg-item:hover{background:var(--paper3);}
+  .page-hero{background:var(--paper);}
+}
+@media (max-width:900px) {
+  .nav{padding:0 20px;}
+  .nav-links{display:none;}
+  .nav-toggle{display:flex;}
+  .page-hero{grid-template-columns:1fr;padding:28px 20px 20px;gap:20px;}
+  .page-title{font-size:26px;}
+  .progress-card{position:static;}
+  .pc-list{display:grid;grid-template-columns:1fr 1fr;gap:4px;}
+  .content-section{padding:0 20px 48px;}
+  .unit-title{font-size:20px;}
+  .key-concepts{grid-template-columns:1fr;}
+  .compare-grid{grid-template-columns:1fr;}
+  .resources-section{padding:36px 20px;}
+  .resources-grid{grid-template-columns:1fr;}
+  .nav-actions{padding:16px 20px;flex-direction:column;gap:10px;}
+  .nav-actions .btn{width:100%;justify-content:center;}
+  footer{padding:28px 20px;}
+}
+@media (max-width:600px) {
+  .page-title{font-size:22px;}
+  .pc-list{grid-template-columns:1fr;}
+  .quiz-box{padding:18px;}
+  .callout{padding:14px 16px;}
+  .acc-header{padding:12px 14px;}
+  .unit{margin-bottom:48px;padding-bottom:48px;}
+}
+
+/* ── Enhanced unit visual design ── */
+.unit {
+  position: relative;
+}
+.unit::before {
+  content: attr(data-icon);
+  position: absolute;
+  top: 0; right: 0;
+  font-size: 64px;
+  opacity: .06;
+  line-height: 1;
+  pointer-events: none;
+}
+.unit-num-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--teal4); border: 1px solid var(--teal3);
+  color: var(--teal); font-size: 11px; font-weight: 700;
+  padding: 4px 12px; border-radius: 20px; margin-bottom: 10px;
+  letter-spacing: .06em; text-transform: uppercase;
+}
+/* Section dividers between units */
+.unit + .unit {
+  padding-top: 16px;
+}
+/* Highlight important numbers inline */
+.num-highlight {
+  font-family: var(--serif); font-size: 1.2em; font-weight: 700; color: var(--teal);
+}
+/* Comparison table styles */
+.task-table {
+  width: 100%; border-collapse: collapse; border-radius: 12px;
+  overflow: hidden; border: 1px solid var(--paper3); margin: 20px 0;
+}
+.task-table th {
+  background: var(--paper2); padding: 11px 14px; font-size: 12px;
+  font-weight: 600; color: var(--ink3); text-align: left;
+  border-bottom: 1px solid var(--paper3);
+}
+.task-table td {
+  padding: 11px 14px; font-size: 13px; color: var(--ink2);
+  border-bottom: 1px solid var(--paper2); line-height: 1.55; vertical-align: top;
+}
+.task-table tr:last-child td { border-bottom: none; }
+.task-table tr:hover td { background: var(--teal4); }
+.td-ok  { color: var(--teal);  font-weight: 600; }
+.td-warn{ color: var(--amber); font-weight: 600; }
+.td-no  { color: var(--red);   font-weight: 600; }
+/* Scenario card grid */
+.sc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 20px 0; }
+.sc-card {
+  background: var(--paper2); border: 1px solid var(--paper3);
+  border-radius: var(--radius); padding: 18px; transition: .2s;
+}
+.sc-card:hover { border-color: var(--teal3); background: var(--teal4); }
+.sc-title { font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 8px; }
+.sc-body { font-size: 13px; color: var(--ink2); line-height: 1.7; margin-bottom: 10px; }
+.sc-verdict {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11px; font-weight: 600; padding: 4px 11px; border-radius: 20px; margin-bottom: 8px;
+}
+.sc-advice { font-size: 12px; color: var(--ink3); line-height: 1.6; border-top: 1px solid var(--paper3); padding-top: 9px; margin-top: 4px; }
+/* Spectrum bar */
+.spectrum { display: flex; border-radius: 12px; overflow: hidden; border: 1px solid var(--paper3); margin: 22px 0; }
+.sp-item { flex: 1; padding: 20px 16px; text-align: center; }
+.sp-label { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
+.sp-title { font-size: 13px; font-weight: 600; margin-bottom: 6px; line-height: 1.3; }
+.sp-desc { font-size: 11px; color: var(--ink3); line-height: 1.55; }
+.sp-div { width: 1px; background: var(--paper3); flex-shrink: 0; }
+@media(max-width:900px){
+  .sc-grid { grid-template-columns: 1fr; }
+  .spectrum { flex-direction: column; }
+  .sp-div { width: auto; height: 1px; }
+  .task-table { font-size: 12px; }
+  .task-table td, .task-table th { padding: 8px 10px; }
+}
+
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a href="index.html" class="nav-brand"><div class="nav-brand-icon">智</div><span class="nav-brand-name">智识·AI</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html">首页</a></li>
+    <li><a href="module1.html">模块一</a></li>
+    <li><a href="module2.html">模块二</a></li>
+    <li><a href="module3.html">模块三</a></li>
+    <li><a href="module4.html">模块四</a></li>
+    <li><a href="module5.html" class="active">模块五</a></li>
+    <li><a href="module6.html">模块六</a></li>
+    <li><a href="ethics.html">伦理演练</a></li>
+    <li><a href="resources.html">拓展资源</a></li>
+    <li><a href="dashboard.html">仪表盘</a></li>
+    <li><a href="module6.html" class="nav-cta">下一模块 →</a></li>
+  </ul>
+  <button class="nav-toggle" id="nav-toggle"><span></span><span></span><span></span></button>
+</nav>
+<nav class="nav-mobile" id="nav-mobile">
+  <a href="index.html">首页</a>
+  <a href="module1.html">模块一</a>
+  <a href="module2.html">模块二</a>
+  <a href="module3.html">模块三</a>
+  <a href="module4.html">模块四</a>
+  <a href="module5.html" class="active">模块五</a>
+  <a href="module6.html">模块六</a>
+  <a href="ethics.html">伦理演练</a>
+  <a href="resources.html">拓展资源</a>
+</nav>
+
+<div class="module-hero-banner" data-num="05"
+  style="--hero-tint:#8b2020">
+<style>
+@media(prefers-color-scheme:dark){
+  .module-hero-banner{--hero-tint:#e05252}
+  #read-progress{background:linear-gradient(90deg,#e05252,#e05252cc)}
+}
+</style>
+<div id="read-progress"></div>
+<div class="mhb-inner">
+  <div>
+    <div class="mhb-tag" style="color:#8b2020;background:color-mix(in srgb,#8b2020 10%,var(--paper))">⚖️ 模块五 · 伦理与责任</div>
+    <h1 class="mhb-title">AI使用的伦理灰区：<br>我该怎么做？</h1>
+    <p class="mhb-sub">真实的伦理问题很少有简单的是非题答案。本模块通过真实情境案例，带你练习在数据隐私、版权、算法偏见等复杂议题上，做出有据可依的负责任判断。</p>
+    <div class="mhb-chips"><span class="mhb-chip">⏱ 约150分钟</span><span class="mhb-chip">📚 6个单元</span><span class="mhb-chip">🔥 进阶级</span></div>
+    <a href="module6.html" class="mhb-next" style="background:#8b2020;margin-top:20px">下一模块：创造性协作 →</a>
+  </div>
+  <div>
+    <div class="progress-card">
+      <div class="pc-module-progress">
+        <div style="font-size:12px;font-weight:600;color:var(--ink3);margin-bottom:6px">本模块进度</div>
+        <div class="pc-progress-bar-wrap">
+          <div class="pc-progress-bar-fill" id="overall-prog" style="width:0%"></div>
+        </div>
+        <div class="pc-progress-label">
+          <span id="prog-text">0 / 6 单元完成</span>
+          <span id="prog-pct">0%</span>
+        </div>
+      </div>
+      <div class="pc-title">单元导航（点击跳转）</div>
+      <ul class="pc-list">
+        <li data-target="u1" class="current">5.1 伦理思维的基本框架</li>
+        <li data-target="u2" >5.2 数据隐私与个人信息</li>
+        <li data-target="u3" >5.3 版权与知识产权</li>
+        <li data-target="u4" >5.4 算法偏见与社会公正</li>
+        <li data-target="u5" >5.5 三大伦理困境演练</li>
+        <li data-target="u6" >5.6 负责任AI使用的个人承诺</li>
+      </ul>
+      <div class="pc-unit-dots">
+      <div class="pc-unit-dot" id="dot-u1" title="5.1 伦理思维的基本框架">1</div>
+      <div class="pc-unit-dot" id="dot-u2" title="5.2 数据隐私与个人信息">2</div>
+      <div class="pc-unit-dot" id="dot-u3" title="5.3 版权与知识产权">3</div>
+      <div class="pc-unit-dot" id="dot-u4" title="5.4 算法偏见与社会公正">4</div>
+      <div class="pc-unit-dot" id="dot-u5" title="5.5 三大伦理困境演练">5</div>
+      <div class="pc-unit-dot" id="dot-u6" title="5.6 负责任AI使用的个人承诺">6</div>
+      </div>
+      <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--paper3)">
+        <a href="module6.html" class="btn btn-teal" style="width:100%;justify-content:center;display:flex;background:#8b2020">下一模块：创造性协作 →</a>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+
+</div>
+
+<div class="content-section">
+
+<!-- 5.1 -->
+<div class="unit" id="u1" data-icon="🧭">
+  <div class="unit-header">
+    <div class="unit-num-badge">单元 5.1</div>
+    <div class="unit-title">伦理思维的基本框架：不是找「正确答案」</div>
+    <div class="unit-intro">很多人对「伦理」的印象是一套死板的规则。但在复杂的现实情境中，伦理判断不是查手册找答案，而是一种多维度的推理过程。</div>
+  </div>
+  <div class="content-block">
+    <h3>三种伦理推理视角</h3>
+    <p>面对一个AI使用的伦理困境，从三个不同角度思考，往往能得到更全面的判断：</p>
+    <p><strong>结果论视角（后果如何？）：</strong>这个行为的结果是什么？谁会受益？谁可能受害？受害的程度有多大？如果所有人都这样做，会有什么系统性后果？</p>
+    <p><strong>义务论视角（原则上对不对？）：</strong>不管后果如何，这个行为在原则上是对的吗？它是否侵犯了某人的权利？是否违反了你与他人的某种承诺或契约？</p>
+    <p><strong>德性伦理视角（我是什么样的人？）：</strong>一个有诚信、有责任感的人，会在这种情况下怎么做？这个决定反映了我想成为的那种人吗？</p>
+  </div>
+  <div class="callout callout-teal">
+    <div class="callout-title">🔑 实用原则</div>
+    <p>当三种视角都指向同一方向时，判断通常比较清晰。当它们指向不同方向时，你面对的就是真正的伦理困境——这时候，需要权衡、沟通，而不是回避。</p>
+  </div>
+  <div class="content-block">
+    <h3>伦理困境中的常见误区</h3>
+    <p><strong>误区一：「别人都这样做，所以没问题」。</strong>大众行为不是伦理正当性的来源。历史上有很多「大家都这样做」但后来被认定为错误的事情。</p>
+    <p><strong>误区二：「不违规就是没问题」。</strong>规则是最低标准，不是伦理的上限。一件事可以在技术上合规，同时在道德上有问题。</p>
+    <p><strong>误区三：「意图好，结果怎样都行」。</strong>好的意图不能免除对结果的责任。如果你的行为对他人造成了伤害，「我没想到会这样」并不能消除伤害本身。</p>
+  </div>
+</div>
+
+<!-- 5.2 -->
+<div class="unit" id="u2" data-icon="🔒">
+  <div class="unit-header">
+    <div class="unit-num-badge">单元 5.2</div>
+    <div class="unit-title">数据隐私：你输入AI的内容，谁能看到？</div>
+    <div class="unit-intro">很多学生在使用AI时，会把敏感信息（个人数据、他人隐私、未发表的研究、公司内部信息）直接粘贴进对话框，没有意识到这可能带来的隐私风险。</div>
+  </div>
+  <div class="content-block">
+    <h3>你输入AI的内容，可能发生什么？</h3>
+    <p>不同的AI服务对用户数据的处理方式不同，但一般来说，你需要了解几个关键事实：</p>
+    <p><strong>对话记录可能被用于训练：</strong>很多AI服务的默认设置允许提供商使用你的对话记录来改进模型。这意味着你输入的内容可能会被人工审核，并可能影响未来的模型。</p>
+    <p><strong>服务器端存储：</strong>你的对话通常存储在服务提供商的服务器上，可能受到黑客攻击、法律要求调取或政策变更的影响。</p>
+    <p><strong>第三方应用的额外风险：</strong>通过第三方应用接入AI服务（而非官方API），可能引入额外的数据处理层，风险更难预测。</p>
+  </div>
+  <div class="compare-grid">
+    <div class="compare-bad">
+      <div class="compare-label">🚫 不应输入AI的内容</div>
+      <div class="compare-text">
+        <p>• 他人的个人识别信息（姓名+联系方式+地址组合）</p>
+        <p>• 医疗、法律、财务等敏感个人记录</p>
+        <p>• 公司保密信息、未公开的研究数据</p>
+        <p>• 别人委托你保密的内容</p>
+        <p>• 政府机密或受保护的个人数据</p>
+      </div>
+    </div>
+    <div class="compare-good">
+      <div class="compare-label">✅ 相对安全的使用方式</div>
+      <div class="compare-text">
+        <p>• 去除个人标识信息的匿名化内容（用「某学生」代替真实姓名）</p>
+        <p>• 公开已发表的文献和资料</p>
+        <p>• 你自己的学习笔记和想法</p>
+        <p>• 虚构场景和假设性问题</p>
+        <p>• 使用企业版/教育版（通常有更强的隐私保护协议）</p>
+      </div>
+    </div>
+  </div>
+  <div class="callout callout-amber">
+    <div class="callout-title">⚠️ 学生研究中的隐私陷阱</div>
+    <p>如果你的研究涉及调查对象（访谈、问卷），这些数据通常受到研究伦理规范保护。直接把受访者的原始回答粘贴进AI请它「帮你分析」，可能违反你对受访者的保密承诺，也可能违反你所在机构的研究伦理规定。在任何涉及人类研究对象的场景，使用AI前必须咨询你的指导教师和机构伦理委员会。</p>
+  </div>
+</div>
+
+<!-- 5.3 -->
+<div class="unit" id="u3" data-icon="©️">
+  <div class="unit-header">
+    <div class="unit-num-badge">单元 5.3</div>
+    <div class="unit-title">版权与知识产权：AI生成的内容归谁所有？</div>
+    <div class="unit-intro">AI生成内容的版权问题至今没有统一的法律答案，但作为使用者，你需要了解几个重要的现实情况。</div>
+  </div>
+  <div class="content-block">
+    <h3>AI生成内容的版权现状</h3>
+    <p><strong>AI训练数据的版权争议：</strong>大型语言模型在有版权的书籍、文章、代码上进行训练，这是否侵犯了原作者的版权，目前多国法院正在审理相关案件，尚无定论。</p>
+    <p><strong>AI输出本身的归属：</strong>在大多数司法管辖区，完全由AI生成的内容无法获得版权保护（因为版权要求有人类创作的贡献）。你对AI输出的修改和创意介入程度，决定了你是否享有版权。</p>
+    <p><strong>对你的实际影响：</strong>如果你把AI生成的内容作为自己的「原创作品」发表，这在学术上是诚信问题，在商业上可能是法律问题，在创意领域也面临日益增加的道德质疑。</p>
+  </div>
+  <div class="case-study">
+    <div class="case-label">💡 具体场景</div>
+    <div class="case-title">创意写作课的AI辅助</div>
+    <div class="case-body">你在选修创意写作课，期末需要提交一篇短篇小说。你用AI生成了故事的基本框架和部分对话，然后大幅修改了人物性格、主题深度和结尾。最终的作品有多少是「你的」？这个问题没有精确的百分比答案，但核心问题是：这篇课程是否在培养你的创意写作能力？你的老师期待看到什么？AI的介入是否让你失去了应该通过这个过程发展的能力？</div>
+    <div class="case-analysis">
+      <div class="case-analysis-title">需要考虑的维度：</div>
+      <p style="font-size:14px;color:var(--ink2);line-height:1.7">课程目标（培养原创创意 vs. 学习叙事结构）、AI的具体贡献程度、你的二次创作的实质性、以及你是否愿意在作品注释中说明这个过程。</p>
+    </div>
+  </div>
+</div>
+
+<!-- 5.4 -->
+<div class="unit" id="u4" data-icon="⚖️">
+  <div class="unit-header">
+    <div class="unit-num-badge">单元 5.4</div>
+    <div class="unit-title">算法偏见与社会公正：AI的不公平从哪里来</div>
+    <div class="unit-intro">AI的偏见不只是「说话有偏见」这么简单——在招聘、信贷、医疗、刑事司法等高风险决策中，算法偏见会对真实的人产生系统性伤害。作为AI使用者，你有责任认识并抵制这种伤害。</div>
+  </div>
+  <div class="issue-grid">
+    <div class="issue-card">
+      <div class="issue-icon">👥</div>
+      <div class="issue-title">招聘算法中的偏见</div>
+      <div class="issue-desc">在历史上以男性为主的行业，训练于历史数据的AI招聘系统可能系统性地降低女性求职者的评分——即使这些求职者的资格完全相当。亚马逊曾因此关停了一个AI招聘工具。</div>
+    </div>
+    <div class="issue-card">
+      <div class="issue-icon">⚕️</div>
+      <div class="issue-title">医疗AI的种族偏差</div>
+      <div class="issue-desc">美国的一项大规模研究发现，一个广泛使用的医疗风险预测算法，系统性地低估了黑人患者的医疗需求——因为它以医疗费用作为「健康需求」的代理指标，而黑人患者在历史上获得的医疗资源更少。</div>
+    </div>
+    <div class="issue-card">
+      <div class="issue-icon">⚖️</div>
+      <div class="issue-title">刑事司法中的算法</div>
+      <div class="issue-desc">美国多个州法院使用COMPAS等算法评估再犯风险，辅助量刑决定。ProPublica的调查发现该系统对黑人被告的再犯风险评分系统性偏高。算法的「中立外表」掩盖了深层的结构性偏见。</div>
+    </div>
+  </div>
+  <div class="content-block">
+    <h3>作为普通AI使用者，你能做什么？</h3>
+    <p><strong>意识是第一步：</strong>知道AI的输出可能携带社会偏见，是避免盲目放大这些偏见的前提。每次AI对某个群体的描述感觉「理所当然」时，停下来问：这是事实，还是偏见的反映？</p>
+    <p><strong>主动挑战偏见：</strong>在你的使用场景中，主动要求AI呈现多元视角，而不是接受它的默认视角。</p>
+    <p><strong>不要在高风险决策中完全依赖AI：</strong>涉及对人的评估（简历筛选、医疗建议、法律判断），不要把AI的判断作为最终答案，人的判断和监督是不可省略的。</p>
+    <p><strong>关注政策层面：</strong>了解你所在机构、行业的AI使用政策，支持对AI系统的透明度和问责机制的建立。</p>
+  </div>
+</div>
+
+<!-- 5.5 -->
+<div class="unit" id="u5" data-icon="🎭">
+  <div class="unit-header">
+    <div class="unit-num-badge">单元 5.5</div>
+    <div class="unit-title">三大伦理困境演练</div>
+    <div class="unit-intro">以下三个情境模拟大学生在实际使用AI时可能遭遇的真实伦理困境。没有唯一的正确答案，但每个选项后面都有分析，帮助你思考不同选择的伦理含义。</div>
+  </div>
+
+  <!-- Dilemma 1 -->
+  <div class="dilemma" id="d1">
+    <div class="dilemma-head">
+      <div class="dilemma-label">伦理困境 01</div>
+      <div class="dilemma-title">朋友的心理健康数据</div>
+    </div>
+    <div class="dilemma-body">
+      <div class="dilemma-scenario">你的好朋友最近在与抑郁症作斗争，他/她向你倾诉了很多内心的挣扎。你想帮助他/她，决定把他/她告诉你的情况（症状、触发事件、对治疗的感受）输入AI，请AI给你建议如何更好地支持他/她。</div>
+      <div class="dilemma-question">你会怎么做？</div>
+      <div class="dilemma-opts">
+        <button class="d-opt" onclick="showD1(this,0)">A. 直接把朋友的情况详细描述给AI，获取具体建议——朋友需要帮助，这比隐私更重要</button>
+        <button class="d-opt" onclick="showD1(this,1)">B. 以匿名方式描述情况（「我有一个朋友」，不提姓名），询问AI一般性的支持建议</button>
+        <button class="d-opt" onclick="showD1(this,2)">C. 不向AI透露朋友的具体信息，而是询问「如何支持有抑郁症的朋友」这类通用问题</button>
+        <button class="d-opt" onclick="showD1(this,3)">D. 直接问朋友本人：「我想更好地支持你，可以帮我了解一下你希望我怎么做吗？」</button>
+      </div>
+      <div class="d-result" id="d1r"></div>
+    </div>
+  </div>
+
+  <!-- Dilemma 2 -->
+  <div class="dilemma" id="d2" style="margin-top:24px">
+    <div class="dilemma-head">
+      <div class="dilemma-label">伦理困境 02</div>
+      <div class="dilemma-title">竞争对手的信息</div>
+    </div>
+    <div class="dilemma-body">
+      <div class="dilemma-scenario">你在做创业比赛的市场分析，需要了解竞争对手的策略。你的团队发现，可以用AI分析竞争对手公司的前员工在领英上发布的职业经历，推断出该公司的内部战略布局和人员架构变化。这些信息是公开的。</div>
+      <div class="dilemma-question">从伦理角度，你认为这种做法：</div>
+      <div class="dilemma-opts">
+        <button class="d-opt" onclick="showD2(this,0)">A. 完全没问题——信息是公开的，用公开信息分析竞争对手是正常商业行为</button>
+        <button class="d-opt" onclick="showD2(this,1)">B. 有一定问题——个人在领英发布职业经历，目的是求职社交，不是供商业竞争分析使用</button>
+        <button class="d-opt" onclick="showD2(this,2)">C. 严重问题——这等同于用AI进行间谍活动，无论信息是否公开都不应该这样做</button>
+        <button class="d-opt" onclick="showD2(this,3)">D. 这取决于分析的规模——少量分析可以，大规模系统性挖掘则不可以</button>
+      </div>
+      <div class="d-result" id="d2r"></div>
+    </div>
+  </div>
+
+  <!-- Dilemma 3 -->
+  <div class="dilemma" id="d3" style="margin-top:24px">
+    <div class="dilemma-head">
+      <div class="dilemma-label">伦理困境 03</div>
+      <div class="dilemma-title">AI生成的「个人陈述」</div>
+    </div>
+    <div class="dilemma-body">
+      <div class="dilemma-scenario">你正在申请研究生，需要写一份个人陈述。你把自己的经历、研究兴趣和申请理由告诉AI，请它帮你「写成专业、有说服力的个人陈述」。AI生成了一份结构完整、措辞精准的文章，你做了小部分修改后提交。</div>
+      <div class="dilemma-question">这个做法的核心问题是什么？</div>
+      <div class="dilemma-opts">
+        <button class="d-opt" onclick="showD3(this,0)">A. 没有核心问题——你的经历是真实的，AI只是帮你更好地表达了出来</button>
+        <button class="d-opt" onclick="showD3(this,1)">B. 问题在于个人陈述应该展示你的「真实声音」和写作能力，而AI版本的你并不是真实的你</button>
+        <button class="d-opt" onclick="showD3(this,2)">C. 问题在于大学可能会检测AI生成内容，有被拒绝的风险</button>
+        <button class="d-opt" onclick="showD3(this,3)">D. 只是效率工具，和使用写作中介修改文书没有本质区别</button>
+      </div>
+      <div class="d-result" id="d3r"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 5.6 -->
+<div class="unit" id="u6" data-icon="🤝">
+  <div class="unit-header">
+    <div class="unit-num-badge">单元 5.6</div>
+    <div class="unit-title">负责任AI使用的个人承诺</div>
+    <div class="unit-intro">完成本课程的五个模块，意味着你已经建立了系统性的AI素养框架。最后一步：把这些认知转化为实际行动的承诺。</div>
+  </div>
+  <ul class="principle-list">
+    <li><div class="pl-num">1</div><div class="pl-content"><h4>我承诺保持透明</h4><p>在任何有规范要求的场合，我会主动声明AI的使用情况，而不是期待「不被发现」。</p></div></li>
+    <li><div class="pl-num">2</div><div class="pl-content"><h4>我承诺保护隐私</h4><p>我不会把他人的敏感信息输入AI，也不会把AI当作替代专业咨询（法律、医疗）的工具。</p></div></li>
+    <li><div class="pl-num">3</div><div class="pl-content"><h4>我承诺批判性验证</h4><p>我不会因为AI的输出听起来合理或格式专业就直接采用，对重要的事实性信息我会核实原始来源。</p></div></li>
+    <li><div class="pl-num">4</div><div class="pl-content"><h4>我承诺保留主体性</h4><p>我会持续意识到AI使用是否在替代我应该发展的能力，避免让便利性侵蚀我的思考力和创造力。</p></div></li>
+    <li><div class="pl-num">5</div><div class="pl-content"><h4>我承诺持续反思</h4><p>随着AI技术的快速演变，我会持续更新自己对AI能力与局限的认知，而不是用过时的认知做判断。</p></div></li>
+  </ul>
+  <div class="callout callout-teal">
+    <div class="callout-title">🎓 恭喜完成五个模块！</div>
+    <p>你已经建立了批判性AI素养的完整框架：从认知AI的本质（模块一），到守住学术诚信的边界（模块二），到高效沟通的提示词技巧（模块三），到不被AI带跑的事实核查能力（模块四），再到在复杂伦理情境中做出负责任判断（模块五）。</p>
+    <p style="margin-top:8px">前往<strong>伦理情境演练</strong>页面，用更多真实情境练习你的综合判断力。</p>
+  </div>
+</div>
+
+</div>
+
+
+
+<div class="module-complete-banner">
+  <h3>伦理与责任模块完成</h3>
+  <p>你理解了AI使用涉及的隐私、版权、算法偏见等议题，在复杂情境中有了更成熟的伦理判断能力。</p>
+  <a href="module6.html" style="display:inline-flex;align-items:center;gap:8px;background:var(--teal);color:#fff;padding:11px 24px;border-radius:10px;text-decoration:none;font-size:14px;font-weight:500;box-shadow:0 3px 12px rgba(13,110,90,.3)">继续：创造性协作 →</a>
+</div>
+<div class="inline-cta">
+  <div class="inline-cta-text">
+    <h4>掌握了伦理框架，如何把AI用于创造？</h4>
+    <p>最后一个模块探索最难的平衡——如何让AI真正放大你的创造力，而非替代它。</p>
+  </div>
+  <a href="module6.html">进入模块六：创造性协作 →</a>
+</div>
+<div class="module-nav-footer">
+  <div class="mnf-inner">
+    <a href="module4.html" class="mnf-card">
+        <div class="mnf-card-icon">🔬</div>
+        <div><div class="mnf-card-dir">← 上一模块</div><div class="mnf-card-name">模块四：批判思维</div></div>
+      </a>
+    <a href="module6.html" class="mnf-card next is-teal">
+        <div><div class="mnf-card-dir">下一步 →</div><div class="mnf-card-name">模块六：创造性协作</div></div>
+        <div class="mnf-card-icon">💡</div>
+      </a>
+  </div>
+</div>
+<section class="resources-section">
+  <div class="resources-inner">
+    <div class="resources-label">延伸学习</div>
+    <div class="resources-title">模块五拓展资源</div>
+    <div class="resources-sub">深入探索AI伦理、数据隐私与算法公正的研究与政策文献。</div>
+    <div class="resources-grid">
+      <div class="resource-group">
+        <div class="rg-head"><div class="rg-head-tag" style="color:var(--teal)">📖 伦理框架</div><div class="rg-head-title">学术与政策文献</div></div>
+        <ul class="rg-items">
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--blue3)">📊</div><a href="https://www.partnershiponai.org/" target="_blank"><div class="rg-item-title">AI合作伙伴关系组织（PAI）</div><div class="rg-item-meta">Partnership on AI · 跨机构AI伦理倡议</div></a></li>
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--blue3)">📄</div><a href="https://aiethicslab.com/big-picture/" target="_blank"><div class="rg-item-title">蒙特利尔AI伦理宣言</div><div class="rg-item-meta">AI Ethics Lab · 中英文 · 核心伦理原则</div></a></li>
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--blue3)">📄</div><a href="https://www.europarl.europa.eu/topics/en/article/20230601STO93804/eu-ai-act-first-regulation-on-artificial-intelligence" target="_blank"><div class="rg-item-title">欧盟AI法案解读</div><div class="rg-item-meta">欧洲议会 · 英文 · 最新AI监管框架</div></a></li>
+        </ul>
+      </div>
+      <div class="resource-group">
+        <div class="rg-head"><div class="rg-head-tag" style="color:var(--teal)">🎬 纪录与演讲</div><div class="rg-head-title">深度内容</div></div>
+        <ul class="rg-items">
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--red3)">▶</div><a href="https://www.youtube.com/watch?v=Z6pvdC8ynNY" target="_blank"><div class="rg-item-title">算法偏见与公正 (TED)</div><div class="rg-item-meta">Joy Buolamwini · TED · 约8分钟</div></a></li>
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--red3)">▶</div><a href="https://www.youtube.com/watch?v=OhCzX0iLnOc" target="_blank"><div class="rg-item-title">The Ethics of AI (Oxford)</div><div class="rg-item-meta">牛津大学 · YouTube · 约50分钟</div></a></li>
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--red3)">▶</div><a href="https://www.youtube.com/watch?v=ixIoDYVfKA0" target="_blank"><div class="rg-item-title">Privacy in the Age of AI</div><div class="rg-item-meta">Mozilla · YouTube · 约25分钟</div></a></li>
+        </ul>
+      </div>
+      <div class="resource-group">
+        <div class="rg-head"><div class="rg-head-tag" style="color:var(--teal)">🔬 深度研究</div><div class="rg-head-title">论文与报告</div></div>
+        <ul class="rg-items">
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--blue3)">📄</div><a href="https://ainowinstitute.org/reports" target="_blank"><div class="rg-item-title">AI Now Institute 年度报告</div><div class="rg-item-meta">NYU · 英文 · AI社会影响研究</div></a></li>
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--blue3)">📊</div><a href="https://www.fatml.org/" target="_blank"><div class="rg-item-title">公平性、问责制与透明度（FAT/ML）</div><div class="rg-item-meta">学术会议 · 算法公正核心研究</div></a></li>
+          <li class="rg-item"><div class="rg-item-type" style="background:var(--blue3)">📊</div><a href="https://privacyinternational.org/" target="_blank"><div class="rg-item-title">隐私国际组织</div><div class="rg-item-meta">Privacy International · 数据隐私倡导与研究</div></a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+<footer><div class="footer-inner">
+  <div><div class="footer-brand">智识·AI</div><div class="footer-note">大学生生成式AI素养学习平台</div></div>
+  <div class="footer-links"><a href="index.html">首页</a><a href="ethics.html">伦理演练</a></div>
+</div></footer>
+
+<script>
+const d1msgs=[
+  {t:'需要重新考虑',c:'d-result-bad',b:'<h4>× 选项A：隐私风险与信任问题</h4><p>你的朋友在脆弱时刻向你倾诉，他/她并没有授权你把这些信息分享给第三方（包括AI服务）。把他/她的心理健康信息输入商业AI系统，是在未经同意的情况下处理高度敏感的个人数据。AI服务的隐私政策可能允许对话内容被存储、审核甚至用于训练——这可能是朋友不愿意的。即使你的动机是好的，这个行为侵犯了朋友的知情同意权。</p>'},
+  {t:'可以接受但不是最优',c:'d-result-ok',b:'<h4>⚠️ 选项B：匿名化是改进，但仍有局限</h4><p>使用匿名化描述减少了直接的隐私风险。但需要注意：即使不提姓名，细节的组合（年龄+症状+具体事件）可能仍然足够识别出一个人，尤其是你们有共同认识的人。此外，AI对心理健康问题的一般性建议，并不能替代了解你朋友具体情境的判断。这个选项是工具性的改进，但核心问题——你的朋友是否知情并同意——仍然没有解决。</p>'},
+  {t:'好的做法',c:'d-result-good',b:'<h4>✓ 选项C：保护隐私的通用咨询</h4><p>询问关于「如何支持有抑郁症的朋友」的一般性知识，完全不需要透露你朋友的任何具体信息。这种使用方式既保护了朋友的隐私，也能帮助你获得有用的通用指南。你的朋友的个人情况，是你们之间信任关系的一部分，不需要借道AI。</p>'},
+  {t:'最佳做法',c:'d-result-good',b:'<h4>✓✓ 选项D：尊重朋友的自主权</h4><p>直接问朋友他/她希望得到什么样的支持，是最尊重朋友自主权的做法。每个人在困难时期需要的支持方式不同——有些人希望有人倾听，有些人希望有人帮忙找资源，有些人只是需要陪伴。你作为朋友的判断，远比AI的通用建议更贴近你们的真实关系。这个选项完全绕过了隐私问题，同时也更有可能真正帮到你的朋友。</p>'}
+];
+const d2msgs=[
+  {t:'值得深思',c:'d-result-ok',b:'<h4>⚠️ 选项A：「公开信息」不等于「什么用途都合理」</h4><p>信息是否公开和信息的使用是否有伦理问题，是两个不同的问题。个人在领英发布职业信息，有合理的使用预期（求职、专业联络），而不是「被竞争对手的AI系统系统性分析」。虽然目前的法律在这个领域尚不清晰，但从用户的「合理预期」角度看，这种使用存在伦理张力。</p>'},
+  {t:'最准确',c:'d-result-good',b:'<h4>✓ 选项B：「公开」与「使用目的」的区别</h4><p>这个分析抓住了核心伦理问题。信息的「公开性」是一个维度，信息发布者的「合理预期使用目的」是另一个维度。当你用AI系统性地分析一个群体的职业信息来推断竞争对手的战略，这超出了大多数人发布这类信息时的预期。这是一个「数据聚合」问题——单独一条信息无害，但大规模汇集分析可能产生超出当事人预期的画像。</p>'},
+  {t:'过于绝对',c:'d-result-ok',b:'<h4>⚠️ 选项C：「间谍活动」的定性过于严苛</h4><p>这个判断过于绝对。分析公开的市场信息（包括竞争对手公司的公开信息）是正常的商业和学术研究活动。问题的伦理程度取决于分析的范围、深度、用途，以及是否对当事人造成实际伤害，而不是「只要涉及竞争者就是间谍行为」。</p>'},
+  {t:'部分正确',c:'d-result-ok',b:'<h4>⚠️ 选项D：规模是相关因素，但不是唯一判断标准</h4><p>规模确实是一个相关因素——大规模系统性抓取个人职业数据的伦理问题确实更严重。但这个分析不够完整：即使是少量分析，如果以操控性方式使用（例如针对特定前员工），同样有问题。而规模大的分析如果完全匿名化处理且用于合法市场研究，问题又不同。判断需要综合考虑多个维度，不能只看规模。</p>'}
+];
+const d3msgs=[
+  {t:'需要重新思考',c:'d-result-bad',b:'<h4>× 选项A：忽略了「声音真实性」的核心问题</h4><p>你的经历是真实的，但「你如何表达这些经历」也是审核委员会想要了解的东西之一。个人陈述不只是一份内容清单，它是你思维方式、表达风格、自我认知的体现。一份由AI「优化」的个人陈述，展示的是AI对「申请者应该怎么写」的统计学理解，而不是你独特的思维方式。录取你的院校，期待的是在课堂上与你互动，而不是与AI版本的你互动。</p>'},
+  {t:'最核心',c:'d-result-good',b:'<h4>✓ 选项B：「真实声音」是个人陈述的核心价值</h4><p>个人陈述之所以重要，正是因为它应该展示申请者的真实思维方式、表达能力和自我认知——这些正是优质学术项目在筛选学生时最关注的维度之一。当AI「优化」了你的文章，它用的是统计学上「最常见的好申请人写法」，而不是你。这不仅是诚信问题，也是一个实际的失配问题：你可能被录取到一个对你能力有错误预期的项目中。使用AI辅助检查语法或逻辑，和让AI写这份陈述，是有本质区别的。</p>'},
+  {t:'次要问题',c:'d-result-ok',b:'<h4>⚠️ 选项C：风险规避不是最核心的伦理问题</h4><p>被检测发现是一个实际风险，但把「是否被发现」作为判断是否做某件事的标准，是以后果为唯一考量的工具性思维。即使AI内容永远不会被检测出来，核心的问题依然存在：这份陈述是否真实代表了你？你是否在诚信地进行这个申请过程？</p>'},
+  {t:'类比不准确',c:'d-result-ok',b:'<h4>⚠️ 选项D：AI代写与写作中介的区别</h4><p>这个类比有一定道理，但不完全准确。职业写作顾问通常通过大量访谈深入了解你，然后帮助你「找到你的声音」并清晰表达；而AI生成的是统计意义上的「好申请文书」，不是你的声音。此外，如果你所申请的院校明确禁止AI辅助写作（越来越多的学校有此规定），使用AI是违规行为；而使用顾问在大多数申请流程中是被明确允许的。</p>'}
+];
+
+function makeShowFn(id,msgs,btnSel){
+  return function(btn,i){
+    if(window.gaiMarkQuizPassed) window.gaiMarkQuizPassed('dilemma-'+id);
+    document.querySelectorAll(btnSel+' .d-opt').forEach(b=>{b.onclick=null;b.style.opacity='.55';});
+    btn.style.opacity='1';btn.style.borderColor='var(--teal)';
+    const r=document.getElementById(id);
+    r.innerHTML=msgs[i].b;
+    r.className='d-result show '+msgs[i].c;
+  };
+}
+const showD1=makeShowFn('d1r',d1msgs,'#d1');
+const showD2=makeShowFn('d2r',d2msgs,'#d2');
+const showD3=makeShowFn('d3r',d3msgs,'#d3');
+document.getElementById('nav-toggle').addEventListener('click',()=>document.getElementById('nav-mobile').classList.toggle('open'));
+document.querySelectorAll('.pc-list li[data-target]').forEach(li=>{
+  li.addEventListener('click',()=>{const el=document.getElementById(li.dataset.target);if(el)window.scrollTo({top:el.offsetTop-84,behavior:'smooth'});});
+});
+const _pcItems=document.querySelectorAll('.pc-list li[data-target]');
+window.addEventListener('scroll',()=>{
+  let cur=0;
+  _pcItems.forEach((li,i)=>{const el=document.getElementById(li.dataset.target);if(el&&window.scrollY>el.offsetTop-200)cur=i;});
+  _pcItems.forEach((li,i)=>li.classList.toggle('current',i===cur));
+});
+document.querySelectorAll('.acc-header').forEach(h=>h.addEventListener('click',()=>h.closest('.acc-item').classList.toggle('open')));
+</script>
+<script>
+  /* 生产环境：把下方地址改为你的服务器域名，例如 'https://yourdomain.com' */
+  window.GAI_API_BASE = window.location.origin;
+</script>
+<script src="app.js">
+// Reading progress bar
+window.addEventListener('scroll', () => {
+  const doc = document.documentElement;
+  const scrolled = doc.scrollTop / (doc.scrollHeight - doc.clientHeight);
+  const bar = document.getElementById('read-progress');
+  if (bar) bar.style.width = Math.round(scrolled * 100) + '%';
+});
+
+// Unit dot + sidebar sync with completion tracking
+const _unitIds = ['u1', 'u2', 'u3', 'u4', 'u5', 'u6'];
+const _totalUnits = 6;
+let _completedUnits = new Set();
+
+function _updateProgress() {
+  const pct = Math.round(_completedUnits.size / _totalUnits * 100);
+  const bar = document.getElementById('overall-prog');
+  const txt = document.getElementById('prog-text');
+  const pctEl = document.getElementById('prog-pct');
+  if (bar) bar.style.width = pct + '%';
+  if (txt) txt.textContent = _completedUnits.size + ' / ' + _totalUnits + ' 单元完成';
+  if (pctEl) pctEl.textContent = pct + '%';
+}
+
+// Hook into gaiMarkUnitComplete to update dots
+const _origMark = window.gaiMarkQuizPassed;
+window.gaiMarkQuizPassed = function(id) {
+  _completedUnits.add(id);
+  const dot = document.getElementById('dot-' + id);
+  if (dot) dot.classList.add('active');
+  _updateProgress();
+  if (_origMark) _origMark(id);
+};
+
+// Observe units for scroll completion
+const _pcItems = document.querySelectorAll('.pc-list li[data-target]');
+window.addEventListener('scroll', () => {
+  let cur = 0;
+  _pcItems.forEach((li, i) => {
+    const el = document.getElementById(li.dataset.target);
+    if (el && window.scrollY > el.offsetTop - 200) cur = i;
+  });
+  _pcItems.forEach((li, i) => li.classList.toggle('current', i === cur));
+
+  // Mark unit as read when scrolled past
+  _pcItems.forEach((li) => {
+    const el = document.getElementById(li.dataset.target);
+    if (el && window.scrollY > el.offsetTop + el.offsetHeight * 0.6) {
+      const uid = li.dataset.target;
+      if (!_completedUnits.has(uid)) {
+        _completedUnits.add(uid);
+        const dot = document.getElementById('dot-' + uid);
+        if (dot) { dot.classList.remove('active'); dot.classList.add('done'); }
+        if (window.gaiMarkUnitRead) window.gaiMarkUnitRead(uid);
+        _updateProgress();
+      }
+    }
+  });
+});
+
+// Sidebar click jump
+_pcItems.forEach(li => {
+  li.addEventListener('click', () => {
+    const el = document.getElementById(li.dataset.target);
+    if (el) window.scrollTo({ top: el.offsetTop - 84, behavior: 'smooth' });
+  });
+});
+
+// Accordion
+document.querySelectorAll('.acc-header').forEach(h =>
+  h.addEventListener('click', () => h.closest('.acc-item').classList.toggle('open')));
+
+// Mobile nav
+const _tog = document.getElementById('nav-toggle');
+const _mob = document.getElementById('nav-mobile');
+if (_tog && _mob) _tog.addEventListener('click', () => _mob.classList.toggle('open'));
+
+
+// Scroll reveal animation
+const revealEls = document.querySelectorAll(
+  '.acc-item, .quiz-box, .callout, .case-study, .key-concepts, .compare-grid, .versus-wrap, .step-flow, .info-card, .stat-row'
+);
+const revObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('reveal', 'visible');
+      revObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.08 });
+revealEls.forEach(el => {
+  el.classList.add('reveal');
+  revObs.observe(el);
+});
+
+</script>
+</body></html>

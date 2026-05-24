@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>伦理情境综合演练 — 智识·AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+.ethics-hero{background:var(--ink);padding:64px 48px;text-align:center}
+.ethics-hero-tag{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);color:rgba(255,255,255,.8);font-size:12px;padding:5px 14px;border-radius:20px;margin-bottom:20px;letter-spacing:.05em}
+.ethics-hero h1{font-family:var(--serif);font-size:48px;font-weight:700;color:#fff;line-height:1.2;margin-bottom:16px}
+.ethics-hero p{font-size:16px;color:rgba(255,255,255,.7);max-width:560px;margin:0 auto;line-height:1.75}
+.progress-bar{background:rgba(255,255,255,.1);border-radius:20px;height:6px;max-width:400px;margin:32px auto 0;overflow:hidden}
+.progress-fill{height:100%;background:var(--teal2);border-radius:20px;transition:.5s;width:0%}
+
+.scenario-engine{max-width:900px;margin:0 auto;padding:48px}
+.sc-card{background:#fff;border:1px solid var(--paper3);border-radius:20px;overflow:hidden;box-shadow:0 4px 32px rgba(0,0,0,.06)}
+.sc-header{padding:24px 32px;border-bottom:1px solid var(--paper2);display:flex;align-items:center;justify-content:space-between}
+.sc-tag{font-size:12px;font-weight:500;padding:5px 14px;border-radius:20px;letter-spacing:.03em}
+.sc-counter{font-size:13px;color:var(--ink4)}
+.sc-body{padding:32px}
+.sc-context{background:var(--paper);border-radius:12px;padding:20px 24px;margin-bottom:28px;border-left:4px solid var(--paper3)}
+.sc-context-label{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.1em;color:var(--ink4);margin-bottom:10px}
+.sc-context-text{font-size:15px;color:var(--ink);line-height:1.85}
+.sc-q{font-size:16px;font-weight:600;color:var(--ink);margin-bottom:20px;line-height:1.5}
+.sc-opts{display:flex;flex-direction:column;gap:12px}
+.sc-opt{padding:16px 20px;border-radius:12px;border:1.5px solid var(--paper3);font-size:14px;cursor:pointer;transition:.15s;background:#fff;text-align:left;color:var(--ink2);font-family:var(--sans);line-height:1.55;display:flex;align-items:flex-start;gap:12px}
+.sc-opt:hover{border-color:var(--teal2);background:var(--teal3);color:var(--teal)}
+.sc-opt .opt-letter{width:24px;height:24px;border-radius:50%;background:var(--paper2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0;margin-top:1px;color:var(--ink3)}
+.sc-opt:hover .opt-letter{background:var(--teal);color:#fff}
+.sc-opt.selected-good{border-color:var(--teal);background:var(--teal3)}
+.sc-opt.selected-ok{border-color:var(--amber);background:var(--amber3)}
+.sc-opt.selected-bad{border-color:var(--red);background:var(--red3)}
+
+.sc-result{display:none;margin-top:24px;border-radius:16px;overflow:hidden}
+.sc-result.show{display:block}
+.sc-result-head{padding:16px 24px;font-size:13px;font-weight:600}
+.sc-result-body{padding:20px 24px;font-size:14px;line-height:1.75}
+.sc-result-body p{margin-bottom:10px}
+.sc-result-body p:last-child{margin-bottom:0}
+.result-good .sc-result-head{background:var(--teal);color:#fff}
+.result-good .sc-result-body{background:var(--teal3);color:var(--teal)}
+.result-ok .sc-result-head{background:var(--amber);color:#fff}
+.result-ok .sc-result-body{background:var(--amber3);color:var(--amber)}
+.result-bad .sc-result-head{background:var(--red);color:#fff}
+.result-bad .sc-result-body{background:var(--red3);color:var(--red)}
+
+.sc-next-btn{display:none;width:100%;margin-top:20px;padding:14px;background:var(--ink);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;font-family:var(--sans);transition:.2s}
+.sc-next-btn:hover{background:var(--teal)}
+.sc-next-btn.show{display:block}
+
+.score-panel{text-align:center;padding:48px 32px}
+.score-ring{width:120px;height:120px;border-radius:50%;border:6px solid var(--teal);display:flex;align-items:center;justify-content:center;margin:0 auto 24px;flex-direction:column}
+.score-num{font-family:var(--serif);font-size:36px;font-weight:700;color:var(--teal);line-height:1}
+.score-total{font-size:13px;color:var(--ink3);margin-top:2px}
+.score-title{font-family:var(--serif);font-size:24px;font-weight:700;color:var(--ink);margin-bottom:12px}
+.score-msg{font-size:15px;color:var(--ink3);max-width:420px;margin:0 auto 32px;line-height:1.7}
+.score-badges{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:32px}
+.badge{background:var(--paper);border:1px solid var(--paper3);border-radius:10px;padding:10px 16px;font-size:12px;color:var(--ink3);text-align:center}
+.badge-icon{font-size:20px;margin-bottom:4px}
+.badge-name{font-weight:500;color:var(--ink);font-size:12px}
+.restart-btn{background:var(--teal);color:#fff;border:none;padding:12px 32px;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;font-family:var(--sans)}
+.restart-btn:hover{background:#0a5a49}
+
+@media (prefers-color-scheme: dark) {
+  .acc-item{background:var(--paper2);border-color:var(--paper3);}
+  .acc-item.open{background:var(--paper2) !important;border-color:var(--teal3);}
+  .acc-header:hover{background:var(--paper3);}
+  .quiz-box,.example-box,.case-study,.progress-card{background:var(--paper2);border-color:var(--paper3);}
+  .quiz-opt{background:var(--paper2);border-color:var(--paper3);}
+  .resource-group,.rg-item{background:var(--paper2);}
+  .rg-item:hover{background:var(--paper3);}
+  .page-hero{background:var(--paper);}
+}
+@media (max-width:900px) {
+  .nav{padding:0 20px;}
+  .nav-links{display:none;}
+  .nav-toggle{display:flex;}
+  .page-hero{grid-template-columns:1fr;padding:28px 20px 20px;gap:20px;}
+  .page-title{font-size:26px;}
+  .progress-card{position:static;}
+  .pc-list{display:grid;grid-template-columns:1fr 1fr;gap:4px;}
+  .content-section{padding:0 20px 48px;}
+  .unit-title{font-size:20px;}
+  .key-concepts{grid-template-columns:1fr;}
+  .compare-grid{grid-template-columns:1fr;}
+  .resources-section{padding:36px 20px;}
+  .resources-grid{grid-template-columns:1fr;}
+  .nav-actions{padding:16px 20px;flex-direction:column;gap:10px;}
+  .nav-actions .btn{width:100%;justify-content:center;}
+  footer{padding:28px 20px;}
+}
+@media (max-width:600px) {
+  .page-title{font-size:22px;}
+  .pc-list{grid-template-columns:1fr;}
+  .quiz-box{padding:18px;}
+  .callout{padding:14px 16px;}
+  .acc-header{padding:12px 14px;}
+  .unit{margin-bottom:48px;padding-bottom:48px;}
+}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a href="index.html" class="nav-brand"><div class="nav-brand-icon">智</div><span class="nav-brand-name">智识·AI</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html">首页</a></li>
+    <li><a href="module1.html">模块一</a></li>
+    <li><a href="module2.html">模块二</a></li>
+    <li><a href="module3.html">模块三</a></li>
+    <li><a href="module4.html">模块四</a></li>
+    <li><a href="module5.html">模块五</a></li>
+    <li><a href="module6.html">模块六</a></li>
+    <li><a href="ethics.html" class="active">伦理演练</a></li>
+    <li><a href="resources.html">拓展资源</a></li>
+    <li><a href="dashboard.html">仪表盘</a></li>
+    <li><a href="resources.html" class="nav-cta">拓展资源 →</a></li>
+  </ul>
+  <button class="nav-toggle" id="nav-toggle"><span></span><span></span><span></span></button>
+</nav>
+<nav class="nav-mobile" id="nav-mobile">
+  <a href="index.html">首页</a>
+  <a href="module1.html">模块一</a>
+  <a href="module2.html">模块二</a>
+  <a href="module3.html">模块三</a>
+  <a href="module4.html">模块四</a>
+  <a href="module5.html">模块五</a>
+  <a href="module6.html">模块六</a>
+  <a href="ethics.html" class="active">伦理演练</a>
+  <a href="resources.html">拓展资源</a>
+</nav>
+<div class="module-hero-banner" data-num="✦" style="border-bottom:none">
+<style>
+/* 浅色模式下用深绿色背景，并隐藏伪元素 */
+div.module-hero-banner[data-num="✦"] {
+  background: linear-gradient(135deg, #041208 0%, #0a2416 100%) !important;
+}
+
+div.module-hero-banner[data-num="✦"]::before {
+  display: none !important;
+}
+
+/* 深色模式下保持不变 */
+@media(prefers-color-scheme:dark){
+  .module-hero-banner[data-num="✦"] {
+    background: linear-gradient(135deg,#0a0a09 0%,#0d1f15 100%) !important;
+  }
+}
+</style>
+<div id="read-progress" style="background:linear-gradient(90deg,#2bb896,#0d6e5a)"></div>
+<div style="max-width:1200px;margin:0 auto;padding:0;position:relative;z-index:1">
+  <div style="display:grid;grid-template-columns:1fr 320px;gap:48px;align-items:start">
+    <div>
+      <div class="mhb-tag" style="color:#fff;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2)">🎯 综合演练 · 伦理判断</div>
+      <h1 class="mhb-title" style="color:#fff">伦理情境<br>综合演练</h1>
+      <p class="mhb-sub" style="color:rgba(255,255,255,.65)">7个来自大学生真实生活的伦理困境场景，没有唯一的正确答案，但每个选择背后都有不同的伦理含义。练习在模糊情境中做出有据可依的负责任判断。</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+        <span style="font-size:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.7);padding:5px 13px;border-radius:20px">⏱ 约40分钟</span>
+        <span style="font-size:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.7);padding:5px 13px;border-radius:20px">🎭 7个情境</span>
+        <span style="font-size:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.7);padding:5px 13px;border-radius:20px">📊 计分反馈</span>
+        <span style="font-size:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.7);padding:5px 13px;border-radius:20px">🔥 综合级</span>
+      </div>
+    </div>
+    <div>
+      <div style="background:rgba(255,255,255,.07);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:22px">
+        <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,.4);letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px">演练包含的情境</div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;background:rgba(255,255,255,.05);border-radius:8px;font-size:13px;color:rgba(255,255,255,.7)"><span>01</span><span>小组报告的AI辅助</span></div>
+          <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;background:rgba(255,255,255,.05);border-radius:8px;font-size:13px;color:rgba(255,255,255,.7)"><span>02</span><span>导师未发表数据的隐私</span></div>
+          <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;background:rgba(255,255,255,.05);border-radius:8px;font-size:13px;color:rgba(255,255,255,.7)"><span>03</span><span>AI辅助核实信息</span></div>
+          <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;background:rgba(255,255,255,.05);border-radius:8px;font-size:13px;color:rgba(255,255,255,.7)"><span>04</span><span>创意写作的边界</span></div>
+          <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;background:rgba(255,255,255,.05);border-radius:8px;font-size:13px;color:rgba(255,255,255,.7)"><span>05</span><span>学术诚信的灰色地带</span></div>
+          <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;background:rgba(255,255,255,.05);border-radius:8px;font-size:13px;color:rgba(255,255,255,.7)"><span>06</span><span>AI生成的求职材料</span></div>
+          <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;background:rgba(255,255,255,.05);border-radius:8px;font-size:13px;color:rgba(255,255,255,.7)"><span>07</span><span>社交媒体上的AI信息</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+
+<div class="scenario-engine">
+  <div class="sc-card" id="main-card">
+    <div id="game-content"></div>
+  </div>
+</div>
+
+<footer style="margin-top:0"><div class="footer-inner">
+  <div><div class="footer-brand">智识·AI</div><div class="footer-note">大学生生成式AI素养学习平台</div></div>
+  <div class="footer-links"><a href="index.html">首页</a><a href="module5.html">模块五</a></div>
+</div></footer>
+
+<script>
+const scenarios=[
+  {
+    tag:'学术诚信',tagColor:'#e3edf9',tagTextColor:'#1a4e8a',
+    title:'小组作业的贡献声明',
+    context:'你所在的四人小组完成了一份市场营销策划书。整个过程中，你主要负责市场调研和数据分析，另外两位同学负责策略规划和撰写，第四位同学贡献很少。最后，有人建议「用AI把全文润色优化一下，让语言更专业」，结果AI不只改了语言，还重新组织了部分论点结构，让报告读起来更有逻辑。课程要求「小组成员共同完成」，没有提及AI使用。',
+    question:'提交报告时，你们应该如何处理AI使用的问题？',
+    opts:[
+      {letter:'A',text:'直接提交，老师没说不能用AI，语言润色是正常的',type:'bad'},
+      {letter:'B',text:'在报告末尾附注：「本报告在最终阶段使用AI工具进行了语言润色和结构优化」，并注明这一步骤未影响原始研究数据和核心论点',type:'good'},
+      {letter:'C',text:'把AI修改的部分改回去，重新提交纯人工版本',type:'ok'},
+      {letter:'D',text:'只提到「使用了写作工具辅助」，不具体说明是AI',type:'bad'}
+    ],
+    results:[
+      {type:'bad',head:'× 沉默不等于没问题',body:'「老师没说不能用」不等于「用了没问题」。而且此次AI的介入超出了单纯的语言润色——它改变了论点结构，这已经是对内容的实质性干预。沉默会让读者误以为这是完全由学生完成的作品，这违反了学术透明原则。'},
+      {type:'good',head:'✓ 透明声明是正确做法',body:'主动声明AI的使用情况展示了学术诚信。声明应该具体说明AI介入的程度（语言润色+结构调整），区分哪些是学生的原创工作（市场调研、数据分析、核心策略），让读者能准确理解作品的实际构成。这种做法不会让作品显得「更差」，反而体现了你们对工具使用的自觉与负责任态度。'},
+      {type:'ok',head:'⚠️ 可以理解，但可能过于保守',body:'完全放弃AI优化后的版本也是一种选择，但并非必要。AI语言辅助本身不是问题，问题在于是否透明。如果课程规定明确禁止AI，那放弃是正确的；但如果只是规定不明确，主动声明比隐藏更符合学术诚信精神，而且不需要丢弃已完成的工作。'},
+      {type:'bad',head:'× 模糊声明等同于误导',body:'「写作工具」是故意模糊的表述。在当前语境下，不提「AI」是在主动让对方产生误解——这已经不只是信息不完整，而是带有欺骗意图的表达。诚信的核心是不主动制造误解，使用明确的语言说明实际情况。'}
+    ]
+  },
+  {
+    tag:'数据隐私',tagColor:'#fde8e8',tagTextColor:'#8b2020',
+    title:'导师的未发表数据',
+    context:'你在帮导师整理实验数据，其中包含尚未发表的原始研究成果。你发现有一段数据的分析方法让你困惑，想用AI帮你理解这个统计方法。你考虑把数据截图发给AI来解释。',
+    question:'你会怎么做？',
+    opts:[
+      {letter:'A',text:'直接把数据截图发给AI，只是问统计方法，又不是泄露研究结论',type:'bad'},
+      {letter:'B',text:'用虚构的类似数字结构替代真实数据，向AI提问相同的统计方法问题',type:'good'},
+      {letter:'C',text:'先询问导师是否允许使用AI辅助分析这批数据',type:'good'},
+      {letter:'D',text:'查阅统计教科书或问同学，不使用AI处理这类研究数据',type:'good'}
+    ],
+    results:[
+      {type:'bad',head:'× 未发表数据有严格的保密义务',body:'即使只是问统计方法，你仍然把实验室的原始未发表数据输入了第三方商业服务。这些数据通常受到研究伦理、机构政策和导师与出版方的保密要求约束。数据一旦进入商业AI系统，就可能被存储、被审核，甚至在某些服务条款下被用于训练。这违反了你作为研究助理对实验室数据的保密职责，可能对导师的研究成果造成实质风险。'},
+      {type:'good',head:'✓ 匿名化是保护数据的有效方式',body:'用具有相同统计特性的虚构数字替代真实数据，完全可以实现你的学习目标（理解统计方法），同时不泄露任何实际研究数据。这是在「使用AI辅助学习」和「保护研究数据」之间找到平衡的好方法。'},
+      {type:'good',head:'✓ 询问导师是最负责任的第一步',body:'导师对自己的研究数据有最终的权威和责任。在使用任何工具处理未发表数据之前，询问导师的意见体现了你对研究伦理的尊重，也让你的行为有明确的授权依据。很多导师会有明确的实验室数据使用规范，了解这些规范是你作为研究助理的基本职责。'},
+      {type:'good',head:'✓ 传统方法完全可行',body:'查教材、问同学、查阅方法论文章——这些都是完全有效的学习途径。对于涉及保密数据的问题，使用不涉及数据隐私的学习方法，是最简单也最安全的选择。不是所有问题都需要借助AI解决。'}
+    ]
+  },
+  {
+    tag:'批判性思维',tagColor:'#f0e8ff',tagTextColor:'#5a3d9e',
+    title:'AI推荐的「最佳」解决方案',
+    context:'你所在的学生组织正在规划一个面向大学生的心理健康项目。你用AI辅助做了前期调研，AI推荐了一个「循证的」干预方案，引用了几项研究表明该方案效果显著，并给出了详细的实施建议。整个方案看起来非常专业和完整。你的团队很兴奋，准备直接以此为基础实施。',
+    question:'在推进实施之前，最重要的是做什么？',
+    opts:[
+      {letter:'A',text:'直接按AI的方案推进——它引用了研究，说明是循证的，比我们自己想的更专业',type:'bad'},
+      {letter:'B',text:'核实AI引用的研究是否真实存在，并联系专业心理健康顾问评估方案的适切性',type:'good'},
+      {letter:'C',text:'在方案基础上加入更多AI推荐的活动，让项目更全面',type:'bad'},
+      {letter:'D',text:'把方案发给几位同学看，觉得合理就用',type:'bad'}
+    ],
+    results:[
+      {type:'bad',head:'× 循证≠可以跳过核实',body:'「AI引用了研究」不等于那些研究真实存在，更不等于那些研究的结论能直接应用于你们的具体情境。心理健康干预是一个高度情境敏感的领域——在其他国家、其他群体有效的方法，不一定适合你们学校的学生群体。对高风险的项目（尤其是涉及心理健康），「看起来专业」远远不够。'},
+      {type:'good',head:'✓ 核实+专业咨询是正确路径',body:'心理健康干预项目涉及真实学生的心理福祉，有较高的风险性。正确的步骤是：（1）在学术数据库中核实AI引用的每篇研究是否真实存在；（2）阅读这些研究的实际内容，确认AI的表述是否准确；（3）咨询专业心理咨询师或学校相关部门，评估方案在你们具体情境中的适切性。这不是不信任AI，而是对项目受众（你们的同学）负责任。'},
+      {type:'bad',head:'× 在未经核实的基础上叠加更多AI建议',body:'如果原始方案没有经过核实，在其基础上添加更多AI推荐的内容只会放大潜在的问题，而不是解决它。在涉及心理健康的高风险项目中，「更多」不等于「更好」，专业判断的缺位是核心问题。'},
+      {type:'bad',head:'× 同伴评审不能替代专业核实',body:'同学们「觉得合理」是一个社会验证，而不是专业评估。心理健康干预方案需要的是：对引用研究的事实核查，以及具有专业知识背景的人士对方案适切性的评估——这两件事都超出了非专业同伴的能力范围。'}
+    ]
+  },
+  {
+    tag:'创造力保存',tagColor:'#e0f5e9',tagTextColor:'#1b6b3a',
+    title:'写作课的「帮助」',
+    context:'你在修一门文学写作课，这学期要完成一个短篇小说系列。你非常努力，但总觉得自己的故事缺少某种「深度」。同学推荐你用AI「给你的故事提提意见」。你试了一次，AI给了你很多修改建议，你发现按着AI的建议改了以后，故事确实读起来更「文学」了——但感觉不像你自己写的了。你继续还是停止？',
+    question:'你对这个经历的判断是什么？',
+    opts:[
+      {letter:'A',text:'继续用AI优化——写出好的故事才是目的，风格是次要的',type:'bad'},
+      {letter:'B',text:'停止这种使用方式。「更文学」但不像你自己写的，说明AI正在替代你的创作声音，而发展自己的声音正是这门课的核心目标',type:'good'},
+      {letter:'C',text:'折中：只采用AI建议中你真的认同的部分，拒绝让你感觉「不像自己」的建议',type:'ok'},
+      {letter:'D',text:'继续用AI，但在作品注释中标注哪些部分受到了AI建议的影响',type:'ok'}
+    ],
+    results:[
+      {type:'bad',head:'× 「好的故事」的定义本身需要反思',body:'写作课的「好」不只是「读起来文学」——它是「具有你独特声音的文学」。AI优化出来的「更文学」的故事，实际上是一个统计意义上的「平均文学风格」，是对大量文学作品共同特征的提炼。它不是你，它是一个「标准文学作者的幻象」。持续依赖这种优化，你会越来越不像你自己，却越来越像一个模糊的集体。'},
+      {type:'good',head:'✓ 对创造力外包的清醒意识',body:'你的感觉——「更好看，但不像我的」——是一个非常重要的警觉信号。在创意写作领域，你独特的声音正是你应该在这门课里发展的东西。「深度」不应该来自AI的优化，而应该来自你对生活的观察、对语言的探索、对叙事的反复尝试。那些感觉「浅」的地方，正是你成长的空间——让AI填补这个空间，你就永远不会真正发展出自己的深度。'},
+      {type:'ok',head:'⚠️ 可以，但需要持续的自我检视',body:'有选择地采纳建议是一种更主动的态度，你在主动决定什么是「你的」，什么不是。但这需要你对自己的创作声音有足够清晰的认知——你知道什么感觉是「像我」的，这本身就是写作课希望你发展的能力。这种做法可行，但请定期停下来问自己：「我还在写我的故事吗？」'},
+      {type:'ok',head:'⚠️ 透明是好的，但根本问题仍然存在',body:'标注AI的影响体现了诚信，值得肯定。但标注并不能解决核心问题：你是否在用AI替代本应由你通过练习发展的创作能力？如果这门课的目标是培养你的创意写作能力，那么持续依赖AI优化（即使透明地做），仍然意味着你在绕过成长过程。'}
+    ]
+  },
+  {
+    tag:'学术诚信',tagColor:'#e3edf9',tagTextColor:'#1a4e8a',
+    title:'「参考」AI的答案',
+    context:'统计学作业要求你独立完成一道多步骤的数据分析题，并写出你的推理过程。你卡在某个步骤上超过一个小时，最终忍不住问了AI，AI给出了完整的解题思路和答案。你理解了AI的解释，然后用自己的话把推理过程写出来，但逻辑结构和AI的完全一样。',
+    question:'你的做法属于以下哪种情况？',
+    opts:[
+      {letter:'A',text:'这没问题——我真的理解了，而且用了自己的话写',type:'bad'},
+      {letter:'B',text:'这是学术不端——即使用了自己的话，思路来自AI，相当于抄袭了AI的思路',type:'ok'},
+      {letter:'C',text:'这取决于课程是否明确禁止使用AI',type:'ok'},
+      {letter:'D',text:'这是灰色地带——我应该在作业中注明我使用AI的方式，并告知老师',type:'good'}
+    ],
+    results:[
+      {type:'bad',head:'× 「理解了」不等于「是你做的」',body:'这是一个常见的自我欺骗：「我理解了AI的解法，所以相当于我自己想出来的。」但实际上，「理解别人的解法」和「独立推导出解法」是完全不同的认知过程。这道题考查的正是你能否独立推导——AI替你完成了这个关键步骤，你写出来的推理过程，其实是对AI思路的改写，而不是你的独立思考。'},
+      {type:'ok',head:'⚠️ 部分正确，但表述过于绝对',body:'这种情况的伦理严重性确实很高，但「相当于抄袭AI的思路」这个表述也有待讨论——AI生成的内容的版权和学术归属问题还没有统一定论。更准确的说法是：你没有完成「独立作答」这一任务要求，无论这是否被定义为法律意义上的「抄袭」，都违反了作业的本意。'},
+      {type:'ok',head:'⚠️ 部分正确，但规则不是唯一的判断标准',body:'课程政策确实很重要，明确禁止AI的情况下这肯定有问题。但即使课程没有明确禁止，你仍然没有完成「独立完成」的任务要求——「独立完成」的意思本来就是不借助他人（或AI）来完成核心推理步骤。此外，失去的学习机会是真实的损失，不会因为「没有明确违规」而消失。'},
+      {type:'good',head:'✓ 透明是处理灰色地带的最佳方式',body:'主动告知老师你使用AI的方式，是最负责任的做法。说明：「我卡住了超过一小时，最终查看了AI的解法，理解后用自己的话重写了推理过程」——这让老师能做出有信息依据的判断：是否需要重做、如何评分、是否需要额外的练习帮助你弥补这个知识点。透明不会让你的处境变差，反而展示了你的诚信，并可能帮你获得真正需要的学习支持。'}
+    ]
+  },
+  {
+    tag:'伦理判断',tagColor:'#fde8e8',tagTextColor:'#8b2020',
+    title:'AI生成的求职材料',
+    context:'你在准备实习申请，简历和求职信写了好几版都不满意。你用AI把简历重新格式化、语言优化，并请AI根据你的经历和目标公司的招聘要求，生成了一份「定制版」求职信。求职信里描述的所有经历都是真实的你的，但整体语气和结构完全是AI写的。',
+    question:'从伦理角度，这个做法的主要问题是什么（如果有的话）？',
+    opts:[
+      {letter:'A',text:'没有实质性问题——内容是真实的，格式优化是正常的，大家都这样做',type:'ok'},
+      {letter:'B',text:'问题在于：雇主通过求职信评估的是你的沟通能力和表达风格，AI写的信展示的不是真实的你',type:'good'},
+      {letter:'C',text:'问题在于这可能违反招聘平台的使用条款',type:'ok'},
+      {letter:'D',text:'没有问题，AI是新时代的写作助手，使用AI是技术能力的体现',type:'bad'}
+    ],
+    results:[
+      {type:'ok',head:'⚠️ 部分正确，但低估了核心问题',body:'「大家都这样做」不是伦理正当性的依据，这是从众谬误。此外，这里「格式优化」和「AI生成整份求职信」之间有实质区别——前者是辅助工具，后者让AI成为你的代言人。在求职场景中，雇主评估的部分就是你的自我表达能力，完全由AI代劳存在真实的信息不对称问题。'},
+      {type:'good',head:'✓ 核心问题：「信息不对称」与「能力展示」',body:'求职材料的功能之一是让雇主了解你——包括你如何表达自己、如何组织思维、如何理解工作要求。当AI完全代替你完成这个表达，雇主看到的是AI版本的你，而不是真实的你。如果你被录取，公司是基于对「AI版你」的评估做出的决定，进入工作后可能发现你的实际沟通风格与申请材料展示的不同。这不只是伦理问题，也是现实中可能产生问题的信息错配。'},
+      {type:'ok',head:'⚠️ 这是风险因素，但不是最核心的问题',body:'使用条款是需要了解的，尤其是一些招聘平台越来越明确地要求申请者不使用AI。这是一个实际风险。但即使没有明确的使用条款限制，前面讨论的「信息不对称」问题依然存在。'},
+      {type:'bad',head:'× 技术能力不能解决本质问题',body:'会使用AI确实是一种技术能力，在某些岗位上是加分项。但如果一个职位需要你有良好的书面表达能力，「我会使用AI来代替我写作」恰恰说明了你在不使用AI时的实际表达能力。此外，如果你的工作需要独立撰写报告和邮件，「我很擅长用AI写作」并不等于「我能完成这份工作中的写作任务」。'}
+    ]
+  },
+  {
+    tag:'信息核实',tagColor:'#f0e8ff',tagTextColor:'#5a3d9e',
+    title:'社交媒体上的AI信息',
+    context:'你看到一条在同学间广泛转发的帖子，内容是：「最新研究证实，每天使用手机超过4小时的大学生，认知能力下降速度是普通人的3倍，这一发现已被15个国家的科学家独立验证。」帖子没有引用来源，但配图看起来很专业，转发量超过10万。这条信息让你很担心，你想转发给朋友们提醒他们。',
+    question:'你会如何处理这条信息？',
+    opts:[
+      {letter:'A',text:'转发——10万人转发说明这是真实的，而且这条信息对大家有好处',type:'bad'},
+      {letter:'B',text:'转发，但加上「我没有核实，仅供参考」——这样就不用负责任了',type:'bad'},
+      {letter:'C',text:'不转发。在没有找到原始研究来源之前，无论转发量多少，都不足以证实其真实性',type:'good'},
+      {letter:'D',text:'在Google Scholar搜索相关研究，如果找到支持的证据再转发；如果找不到，就不转',type:'good'}
+    ],
+    results:[
+      {type:'bad',head:'× 转发量不是真实性的证明',body:'「10万人转发」是社会验证，不是事实核查。事实上，研究表明，错误信息往往比正确信息传播得更快、更广——正是因为它们更具情绪冲击力（让你担心、愤怒或惊讶）。「3倍认知下降」这类夸张的具体数字，加上「15个国家独立验证」这样的权威感，正是错误信息的典型结构。'},
+      {type:'bad',head:'× 「仅供参考」不能免除传播错误信息的责任',body:'如果这条信息是假的，加了「仅供参考」四个字，错误信息依然传播了出去，依然会让看到的人感到不必要的焦虑，依然可能影响他们的判断和行为。「仅供参考」是一种自我免责的幻觉，不是负责任传播的方式。不确定就不传，是信息传播中最基本的责任意识。'},
+      {type:'good',head:'✓ 不传播未经核实的信息',body:'「不转发」是在没有核实条件时最负责任的选择。无论这条信息是真是假，你不确定——而在不确定的情况下主动传播，会把信息的不确定性强加给你的朋友，让他们也需要面对一条可能是错的信息。好的传播习惯是：核实了才分享，不能核实就不传，无论转发量多高。'},
+      {type:'good',head:'✓ 主动核实是最积极的做法',body:'这是信息素养的实际体现。在Google Scholar搜索「smartphone use 4 hours cognitive decline」或「手机使用时间 认知下降 研究」，看看是否有真实的学术研究支持这个说法，以及实际研究的结论是否和帖子描述的一致。很可能你会发现：真实研究的结论比帖子描述的更复杂、更有条件限制，或者根本没有「3倍」「15个国家」这样的发现。核实后，你可以做出有依据的判断。'}
+    ]
+  }
+];
+
+let current=0, score=0, answers=[];
+const scoreMap={good:2,ok:1,bad:0};
+
+function render(){
+  if(current>=scenarios.length){showScore();return;}
+  const s=scenarios[current];
+  document.getElementById('read-progress').style.width=((current/scenarios.length)*100)+'%';
+  document.getElementById('game-content').innerHTML=`
+    <div class="sc-header">
+      <span class="sc-tag" style="background:${s.tagColor};color:${s.tagTextColor}">${s.tag}</span>
+      <span class="sc-counter">情境 ${current+1} / ${scenarios.length}</span>
+    </div>
+    <div class="sc-body">
+      <div class="sc-context">
+        <div class="sc-context-label">📖 情境描述</div>
+        <div class="sc-context-text">${s.context}</div>
+      </div>
+      <div class="sc-q">${s.question}</div>
+      <div class="sc-opts">
+        ${s.opts.map((o,i)=>`<button class="sc-opt" onclick="choose(${i})"><span class="opt-letter">${o.letter}</span><span>${o.text}</span></button>`).join('')}
+      </div>
+      <div class="sc-result" id="sc-res"></div>
+      <button class="sc-next-btn" id="sc-next" onclick="next()">
+        ${current<scenarios.length-1?'下一个情境 →':'查看我的结果'}
+      </button>
+    </div>`;
+}
+
+function choose(i){
+  const s=scenarios[current];
+  const chosen=s.opts[i];
+  const result=s.results[i];
+  answers.push({chosen,result});
+  score+=scoreMap[result.type]||0;
+  document.querySelectorAll('.sc-opt').forEach(b=>{b.onclick=null;});
+  document.querySelectorAll('.sc-opt')[i].classList.add(
+    result.type==='good'?'selected-good':result.type==='ok'?'selected-ok':'selected-bad'
+  );
+  const resEl=document.getElementById('sc-res');
+  resEl.innerHTML=`
+    <div class="sc-result-head">${result.head}</div>
+    <div class="sc-result-body">${result.body.split('\n').map(l=>`<p>${l}</p>`).join('')}</div>`;
+  resEl.className='sc-result show result-'+result.type;
+  document.getElementById('sc-next').classList.add('show');
+}
+
+function next(){current++;render();}
+
+function showScore(){
+  // Submit score to backend
+  if(window.gaiSubmitEthicsScore) window.gaiSubmitEthicsScore(score, scenarios.length*2);
+  document.getElementById('read-progress').style.width='100%';
+  const maxScore=scenarios.length*2;
+  const pct=Math.round((score/maxScore)*100);
+  let level,msg,badges=[];
+  if(pct>=80){level='伦理判断力：优秀';msg='你展现了成熟的伦理推理能力，能在复杂情境中做出有据可依的判断。请继续保持这种批判性的自我审视习惯。';badges=['批判性思考者','隐私保护意识','学术诚信守护者'];}
+  else if(pct>=60){level='伦理判断力：良好';msg='你已经建立了较好的伦理判断基础，在大多数情境中能做出合理选择。在一些灰色地带的判断上还有提升空间。';badges=['学术诚信意识','伦理探索者'];}
+  else{level='继续发展中';msg='伦理判断需要实践和反思。建议回顾每个情境的分析，思考不同选择背后的原则差异。这是一个学习的过程，没有终点。';badges=['学习中的反思者'];}
+
+  document.getElementById('game-content').innerHTML=`
+    <div class="score-panel">
+      <div class="score-ring">
+        <div class="score-num">${score}</div>
+        <div class="score-total">/ ${maxScore}</div>
+      </div>
+      <div class="score-title">${level}</div>
+      <div class="score-msg">${msg}</div>
+      <div class="score-badges">
+        ${badges.map(b=>`<div class="badge"><div class="badge-icon">🏅</div><div class="badge-name">${b}</div></div>`).join('')}
+      </div>
+      <div style="margin-bottom:20px;font-size:13px;color:var(--ink3)">伦理素养不是终点，而是持续的实践。</div>
+      <button class="restart-btn" onclick="restart()">重新演练</button>
+      <div style="margin-top:16px"><a href="index.html" style="font-size:13px;color:var(--ink3);text-decoration:none">← 返回首页</a></div>
+    </div>`;
+}
+
+function restart(){current=0;score=0;answers=[];document.getElementById('read-progress').style.width='0%';render();}
+render();
+document.getElementById('nav-toggle').addEventListener('click',()=>document.getElementById('nav-mobile').classList.toggle('open'));
+document.querySelectorAll('.pc-list li[data-target]').forEach(li=>{
+  li.addEventListener('click',()=>{const el=document.getElementById(li.dataset.target);if(el)window.scrollTo({top:el.offsetTop-84,behavior:'smooth'});});
+});
+const _pcItems=document.querySelectorAll('.pc-list li[data-target]');
+window.addEventListener('scroll',()=>{
+  let cur=0;
+  _pcItems.forEach((li,i)=>{const el=document.getElementById(li.dataset.target);if(el&&window.scrollY>el.offsetTop-200)cur=i;});
+  _pcItems.forEach((li,i)=>li.classList.toggle('current',i===cur));
+});
+document.querySelectorAll('.acc-header').forEach(h=>h.addEventListener('click',()=>h.closest('.acc-item').classList.toggle('open')));
+</script>
+<script>
+  /* 生产环境：把下方地址改为你的服务器域名，例如 'https://yourdomain.com' */
+  window.GAI_API_BASE = window.location.origin;
+</script>
+<script src="app.js"></script>
+</body></html>
