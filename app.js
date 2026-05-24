@@ -12,6 +12,7 @@
  *   5. 页面右下角显示学习进度浮层
  *   6. 伦理演练完成后自动上报得分
  */
+window.GAI_API_BASE = 'http://38.95.78.151';
 
 (function () {
   'use strict';
