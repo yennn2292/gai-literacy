@@ -17,7 +17,7 @@
   'use strict';
 
   // ── 配置 ─────────────────────────────────
-  const API = window.GAI_API_BASE || 'http://localhost:3000';
+  const API = 'http://38.95.78.151';
   // 从页面 URL 推断当前模块 ID
   const PAGE = location.pathname.split('/').pop().replace('.html', '') || 'index';
   const MODULE_MAP = {
